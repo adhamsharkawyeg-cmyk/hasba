@@ -1413,17 +1413,17 @@ function viewSet(){
     themes.map(t=>'<button class="themebtn '+(S.theme===t[0]?"on":"")+'" data-act="theme" data-val="'+t[0]+'"><span class="sw '+t[0]+'"></span><span class="grow"><b>'+t[1]+'</b><div class="small muted">'+t[2]+'</div></span>'+(S.theme===t[0]?'<span style="color:var(--acc);font-weight:800">✓</span>':'')+'</button>').join("")+
   '</div>'+
   '<div class="card"><h2>نبرة حسبو</h2>'+
-    '<div class="tone">'+tb("kind","لطيف")+tb("sarcastic","ساخر")+tb("filthy","قذر")+'</div>'+
-    '<div class="ex">'+(tone==="kind"?"بيتكلم بحنية وبيشجع.":(tone==="filthy"?"لسانه أوحش بكتير: شتايم مصرية وتحقير مضحك. مفيش سب ديني ولا جنسي ولا عرقي.":"ساخر ومهزّق، من غير شتايم."))+'</div>'+
-    (ui.confirmFilthy?'<div class="warnbox"><b>الوضع ده بيشتم بجد.</b><div class="small">حسبو هيشتمك ويحقّرك بشكل مضحك لما تتجاوز، والشتايم بتزيد مع حجم التجاوز. مفيش سب ديني ولا جنسي ولا عرقي، وتقدر ترجع لأي نبرة تانية في أي وقت.</div><div class="askbtns"><button data-act="toneOk" style="color:var(--bad);font-weight:800">أيوه، فعّله</button><button data-act="toneNo">لأ، بلاش</button></div></div>':'')+
+    '<div class="tone">'+tb("kind","لطيف")+tb("sarcastic","ساخر")+tb("filthy","قليل التربية")+'</div>'+
+    '<div class="ex">'+(tone==="kind"?"بيتكلم بحنية وبيشجع.":(tone==="filthy"?"<b>ما شافش بجنيه تربية.</b><br>لسانه أوحش بكتير: شتايم مصرية وتحقير مضحك. مفيش سب ديني ولا جنسي ولا عرقي.":"ساخر ومهزّق، من غير شتايم."))+'</div>'+
+    (ui.confirmFilthy?'<div class="warnbox"><b>وضع «قليل التربية» بيشتم بجد.</b><div class="small" style="color:var(--acc)">ما شافش بجنيه تربية.</div><div class="small">حسبو هيشتمك ويحقّرك بشكل مضحك لما تتجاوز، والشتايم بتزيد مع حجم التجاوز. مفيش سب ديني ولا جنسي ولا عرقي، وتقدر ترجع لأي نبرة تانية في أي وقت.</div><div class="askbtns"><button data-act="toneOk" style="color:var(--bad);font-weight:800">أيوه، فعّله</button><button data-act="toneNo">لأ، بلاش</button></div></div>':'')+
   '</div>'+
   '<div class="card"><h2>لهجة الشتيمة</h2>'+
-    '<div class="small muted">الشتيمة المزدوجة بتتقال في وضع «قذر» بس. اختار لهجتك.</div>'+
+    '<div class="small muted">الشتيمة المزدوجة بتتقال في وضع «قليل التربية» بس. اختار لهجتك.</div>'+
     '<div class="chips" style="margin-top:9px">'+DIALECTS.map(function(d){return '<button class="chip '+(S.dialect===d?"on":"")+'" data-act="dial" data-val="'+d+'">'+d+'</button>';}).join("")+'</div>'+
     '<div class="small muted" style="margin-top:12px">عبارات لهجتك:</div>'+
     '<div class="chips" style="margin-top:6px">'+burnList().map(function(b){return '<span class="chip" style="pointer-events:none">'+esc(b.phrase)+'</span>';}).join("")+'</div>'+
     ((S.customBurns||[]).length?'<div class="small muted" style="margin-top:10px">اللي انت ضفته:</div><div class="chips" style="margin-top:6px">'+S.customBurns.map(function(b,i){return '<button class="chip" data-act="burnDel" data-val="'+i+'">'+esc(b.phrase)+' ✕</button>';}).join("")+'</div>':'')+
-    (tone==="filthy"?'<button class="chip" style="margin-top:10px" data-act="burnAdd">+ ضيف سبة</button>':'<div class="small muted" style="margin-top:10px">زرار «ضيف سبة» بيظهر لما تفعّل وضع «قذر».</div>')+
+    (tone==="filthy"?'<button class="chip" style="margin-top:10px" data-act="burnAdd">+ ضيف سبة</button>':'<div class="small muted" style="margin-top:10px">زرار «ضيف سبة» بيظهر لما تفعّل وضع «قليل التربية».</div>')+
   '</div>'+
   '<div class="card"><h2>قفل التطبيق</h2>'+
     '<div class="small muted">قفل بأربع أرقام يمنع أي حد يفتح التطبيق من تليفونك. الرقم بيتخزن مُهشّم على الجهاز، ولو نسيته تقدر تشيله من غير ما بياناتك تتمسح.</div>'+
@@ -2106,12 +2106,12 @@ document.addEventListener("click", function(e){
   }
   else if(act==="pro"){ flash("برو لسه مش متاح. هتكون أول واحد يعرف."); }
   else if(act==="dial"){ S.dialect=val; save(); render(); flash("اللهجة: "+val); }
-  else if(act==="burnAdd"){ if((S.tone||"")!=="filthy"){ flash("الزرار ده في وضع قذر بس"); return; } openBurn(); }
+  else if(act==="burnAdd"){ if((S.tone||"")!=="filthy"){ flash("الزرار ده في وضع «قليل التربية» بس"); return; } openBurn(); }
   else if(act==="bdi"){ ui.burnDraft=ui.burnDraft||{}; ui.burnDraft.dialect=val; renderSheet(); }
   else if(act==="burnSave"){ saveBurn(); }
   else if(act==="burnDel"){ S.customBurns=S.customBurns||[]; S.customBurns.splice(+val,1); save(); render(); flash("اتشالت"); }
   else if(act==="voice"){ S.voice = (val==="1"); save(); render(); flash(S.voice?"الصوت شغال":"الصوت اتكتم"); }
-  else if(act==="toneOk"){ S.filthyWarned=true; S.tone="filthy"; ui.confirmFilthy=false; save(); ui.line=null; speakOpen(); render(); flash("الوضع القذر اتفعّل"); }
+  else if(act==="toneOk"){ S.filthyWarned=true; S.tone="filthy"; ui.confirmFilthy=false; save(); ui.line=null; speakOpen(); render(); flash("وضع «قليل التربية» اتفعّل"); }
   else if(act==="toneNo"){ ui.confirmFilthy=false; render(); }
   else if(act==="theme"){ S.theme=val; save(); render(); flash("اتغير الشكل"); }
   else if(act==="tone"){
