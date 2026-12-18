@@ -285,6 +285,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .lock .forgot{color:var(--tx2);font-size:12.5px;text-decoration:underline;margin-top:14px}
 .toast.undo{pointer-events:auto}
 
+
+.warnfull{position:fixed;inset:0;z-index:95;background:var(--bg);display:none;align-items:center;justify-content:center;padding:22px}
+.warnfull.on{display:flex}
+.wf-card{max-width:420px;width:100%;background:var(--card);border:1px solid var(--bad);border-radius:20px;padding:18px}
+.wf-t{font-size:24px;font-weight:800;color:var(--bad)}
+.wf-s{font-size:13px;color:var(--acc);margin-top:2px;margin-bottom:12px}
+.wf-card p{font-size:13.5px;color:var(--tx2);line-height:1.7;margin:0 0 14px}
+
 </style>
 </head>
 <body>
@@ -296,6 +304,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 <div class="bottom" id="bottom"></div>
 <div class="sheet" id="sheet"><div class="pane" id="pane"></div></div>
 <div class="toast" id="toast"></div>
+<div class="warnfull" id="warnfull">
+  <div class="wf-card">
+    <div class="wf-t">وضع «جحيم»</div>
+    <div class="wf-s">ما شافش بجنيه تربية.</div>
+    <p>حسبو في الوضع ده بيشتم بجد: شتايم مصرية وتحقير مضحك، ولسانه بيوحش أكتر لما تتجاوز. مفيش سب ديني ولا جنسي ولا عرقي، وتقدر تغيّره في أي وقت من الإعدادات.</p>
+    <button class="go" data-act="twYes">تمام، خليني في جحيم</button>
+    <button class="chip" style="margin-top:9px;width:100%" data-act="twMid">لأ، عايز نعيم — بيتريق من غير شتايم</button>
+    <button class="chip" style="margin-top:9px;width:100%" data-act="twMild">خليه نسيم — محترم ومؤدب</button>
+  </div>
+</div>
 <div class="lock" id="lock">
   <div class="ttl">حسبة</div>
   <div class="sub" id="locksub">اكتب الرقم السري</div>
@@ -674,7 +692,7 @@ let S = null;
 function blank(){
   return {v:3, profile:{name:"", incomeMin:0, incomeMax:0, cadence:"day", daysWeek:6, daysMonth:26,
           spendMin:0, spendMax:0, topCats:[], goalMonthly:0, startedAt:Date.now()},
-          tone:"sarcastic", theme:"night", expenses:[], learn:{}, pendingAsk:null, askedAt:0,
+          tone:"filthy", theme:"night", expenses:[], learn:{}, pendingAsk:null, askedAt:0,
           wasOver:false, lastLine:null, lastDay:null, notif:{enabled:false,lastSent:0},
           schema:7, recent:[], pin:null, goals:[], dialect:"مصري", customBurns:[],
           workdays:[], waitlist:[], saved:[], notes:[], promise:null, piggy:{total:0}, voice:true, filthyWarned:false,
@@ -693,6 +711,7 @@ function ensure(o){
   o.goals=o.goals||[];
   o.customBurns=o.customBurns||[];
   if(!o.dialect) o.dialect="مصري";
+  if(!o.tone) o.tone="filthy";
   o.notif=o.notif||{enabled:false,lastSent:0};
   if(o.notif.time==null) o.notif.time="20:00";
   o.schema=7;
@@ -1413,17 +1432,17 @@ function viewSet(){
     themes.map(t=>'<button class="themebtn '+(S.theme===t[0]?"on":"")+'" data-act="theme" data-val="'+t[0]+'"><span class="sw '+t[0]+'"></span><span class="grow"><b>'+t[1]+'</b><div class="small muted">'+t[2]+'</div></span>'+(S.theme===t[0]?'<span style="color:var(--acc);font-weight:800">✓</span>':'')+'</button>').join("")+
   '</div>'+
   '<div class="card"><h2>نبرة حسبو</h2>'+
-    '<div class="tone">'+tb("kind","لطيف")+tb("sarcastic","ساخر")+tb("filthy","قليل التربية")+'</div>'+
-    '<div class="ex">'+(tone==="kind"?"بيتكلم بحنية وبيشجع.":(tone==="filthy"?"<b>ما شافش بجنيه تربية.</b><br>لسانه أوحش بكتير: شتايم مصرية وتحقير مضحك. مفيش سب ديني ولا جنسي ولا عرقي.":"ساخر ومهزّق، من غير شتايم."))+'</div>'+
-    (ui.confirmFilthy?'<div class="warnbox"><b>وضع «قليل التربية» بيشتم بجد.</b><div class="small" style="color:var(--acc)">ما شافش بجنيه تربية.</div><div class="small">حسبو هيشتمك ويحقّرك بشكل مضحك لما تتجاوز، والشتايم بتزيد مع حجم التجاوز. مفيش سب ديني ولا جنسي ولا عرقي، وتقدر ترجع لأي نبرة تانية في أي وقت.</div><div class="askbtns"><button data-act="toneOk" style="color:var(--bad);font-weight:800">أيوه، فعّله</button><button data-act="toneNo">لأ، بلاش</button></div></div>':'')+
+    '<div class="tone">'+tb("kind","نسيم")+tb("sarcastic","نعيم")+tb("filthy","جحيم")+'</div>'+
+    '<div class="ex">'+(tone==="kind"?"<b>نسيم</b> — محترم ومؤدب، بيكلم بحب وبيشجع.":(tone==="filthy"?"<b>ما شافش بجنيه تربية.</b><br><b>جحيم</b> — لسانه أوحش بكتير: شتايم مصرية وتحقير مضحك. مفيش سب ديني ولا جنسي ولا عرقي.":"<b>نعيم</b> — بيضحك وبيتريق، من غير شتايم."))+'</div>'+
+    (ui.confirmFilthy?'<div class="warnbox"><b>وضع «جحيم» بيشتم بجد.</b><div class="small" style="color:var(--acc)">ما شافش بجنيه تربية.</div><div class="small">حسبو هيشتمك ويحقّرك بشكل مضحك لما تتجاوز، والشتايم بتزيد مع حجم التجاوز. مفيش سب ديني ولا جنسي ولا عرقي، وتقدر ترجع لأي نبرة تانية في أي وقت.</div><div class="askbtns"><button data-act="toneOk" style="color:var(--bad);font-weight:800">أيوه، فعّله</button><button data-act="toneNo">لأ، بلاش</button></div></div>':'')+
   '</div>'+
   '<div class="card"><h2>لهجة الشتيمة</h2>'+
-    '<div class="small muted">الشتيمة المزدوجة بتتقال في وضع «قليل التربية» بس. اختار لهجتك.</div>'+
+    '<div class="small muted">الشتيمة المزدوجة بتتقال في وضع «جحيم» بس. اختار لهجتك.</div>'+
     '<div class="chips" style="margin-top:9px">'+DIALECTS.map(function(d){return '<button class="chip '+(S.dialect===d?"on":"")+'" data-act="dial" data-val="'+d+'">'+d+'</button>';}).join("")+'</div>'+
     '<div class="small muted" style="margin-top:12px">عبارات لهجتك:</div>'+
     '<div class="chips" style="margin-top:6px">'+burnList().map(function(b){return '<span class="chip" style="pointer-events:none">'+esc(b.phrase)+'</span>';}).join("")+'</div>'+
     ((S.customBurns||[]).length?'<div class="small muted" style="margin-top:10px">اللي انت ضفته:</div><div class="chips" style="margin-top:6px">'+S.customBurns.map(function(b,i){return '<button class="chip" data-act="burnDel" data-val="'+i+'">'+esc(b.phrase)+' ✕</button>';}).join("")+'</div>':'')+
-    (tone==="filthy"?'<button class="chip" style="margin-top:10px" data-act="burnAdd">+ ضيف سبة</button>':'<div class="small muted" style="margin-top:10px">زرار «ضيف سبة» بيظهر لما تفعّل وضع «قليل التربية».</div>')+
+    (tone==="filthy"?'<button class="chip" style="margin-top:10px" data-act="burnAdd">+ ضيف سبة</button>':'<div class="small muted" style="margin-top:10px">زرار «ضيف سبة» بيظهر لما تفعّل وضع «جحيم».</div>')+
   '</div>'+
   '<div class="card"><h2>قفل التطبيق</h2>'+
     '<div class="small muted">قفل بأربع أرقام يمنع أي حد يفتح التطبيق من تليفونك. الرقم بيتخزن مُهشّم على الجهاز، ولو نسيته تقدر تشيله من غير ما بياناتك تتمسح.</div>'+
@@ -1985,6 +2004,7 @@ document.addEventListener("click", function(e){
       S.profile.startedAt=Date.now();
       save(); ui.tab="home"; ui.line=null; speakOpen(); render();
       flash("أهلاً يا "+(S.profile.name||"صاحبي")+"، أنا حسبو");
+      setTimeout(showToneWarn, 500);
     }
     return;
   }
@@ -2105,13 +2125,16 @@ document.addEventListener("click", function(e){
     notify("حسبة — تجربة", body).then(function(ok){ flash(ok?"اتبعت التنبيه":"التنبيهات محتاجة لينك https وإذن"); });
   }
   else if(act==="pro"){ flash("برو لسه مش متاح. هتكون أول واحد يعرف."); }
+  else if(act==="twYes"){ pickTone("filthy"); }
+  else if(act==="twMid"){ pickTone("sarcastic"); }
+  else if(act==="twMild"){ pickTone("kind"); }
   else if(act==="dial"){ S.dialect=val; save(); render(); flash("اللهجة: "+val); }
-  else if(act==="burnAdd"){ if((S.tone||"")!=="filthy"){ flash("الزرار ده في وضع «قليل التربية» بس"); return; } openBurn(); }
+  else if(act==="burnAdd"){ if((S.tone||"")!=="filthy"){ flash("الزرار ده في وضع «جحيم» بس"); return; } openBurn(); }
   else if(act==="bdi"){ ui.burnDraft=ui.burnDraft||{}; ui.burnDraft.dialect=val; renderSheet(); }
   else if(act==="burnSave"){ saveBurn(); }
   else if(act==="burnDel"){ S.customBurns=S.customBurns||[]; S.customBurns.splice(+val,1); save(); render(); flash("اتشالت"); }
   else if(act==="voice"){ S.voice = (val==="1"); save(); render(); flash(S.voice?"الصوت شغال":"الصوت اتكتم"); }
-  else if(act==="toneOk"){ S.filthyWarned=true; S.tone="filthy"; ui.confirmFilthy=false; save(); ui.line=null; speakOpen(); render(); flash("وضع «قليل التربية» اتفعّل"); }
+  else if(act==="toneOk"){ S.filthyWarned=true; S.tone="filthy"; ui.confirmFilthy=false; save(); ui.line=null; speakOpen(); render(); flash("وضع «جحيم» اتفعّل"); }
   else if(act==="toneNo"){ ui.confirmFilthy=false; render(); }
   else if(act==="theme"){ S.theme=val; save(); render(); flash("اتغير الشكل"); }
   else if(act==="tone"){
@@ -2144,6 +2167,14 @@ document.addEventListener("click", function(e){
     const d=document.querySelector('[data-act="reset"]'); if(d) d.textContent="متأكد؟ اضغط تاني للمسح";
   }
 });
+
+/* ---------- تحذير أول مرة ---------- */
+function showToneWarn(){ const w=$("warnfull"); if(w) w.classList.add("on"); }
+function closeToneWarn(){ const w=$("warnfull"); if(w) w.classList.remove("on"); }
+function pickTone(t){
+  S.tone=t; S.filthyWarned=true; save(); closeToneWarn(); ui.line=null; speakOpen(); render();
+  flash(t==="filthy"?"جحيم اتفعّل":(t==="sarcastic"?"نعيم اتفعّل":"نسيم اتفعّل"));
+}
 
 /* ---------- قفل التطبيق ---------- */
 function randHex(n){ let o=""; const a="0123456789abcdef"; for(let i=0;i<n;i++) o+=a[Math.floor(Math.random()*16)]; return o; }
@@ -2257,6 +2288,7 @@ if(!S){
   if(S.migrated){ setTimeout(()=>flash("نقلت بيانات النسخة القديمة"),300); S.migrated=false; save(); }
   if(S.pin){ setTimeout(()=>openLock("unlock"),120); }
   setTimeout(maybeDailyNotif, 1500);
+  if(!S.filthyWarned) setTimeout(showToneWarn, 400);
   speakOpen();
 }
 render();
