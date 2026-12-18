@@ -2,7 +2,7 @@
 <html lang="ar-EG" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://hasba-push.adham-hasba.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12100e">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1018,6 +1018,102 @@ async function askNotify(){
   }catch(e){ flash("التنبيهات مش متاحة هنا"); }
 }
 
+/* ---------- إشعارات Web Push ---------- */
+const PUSH_URL = "https://hasba-push.adham-hasba.workers.dev";
+const PUSH_KEY = "BPhOSyl0uAJX--NZQwjOjIvh889AbsqBD-Cq0_hP2JUsd0LZdZSdmZcZRynSZfrLU9txTNCfxgqUw9MUS_qlNyw";
+function pushSupported(){
+  try{
+    return ("serviceWorker" in navigator) && ("PushManager" in window) && ("Notification" in window) && location.protocol==="https:";
+  }catch(e){ return false; }
+}
+function pushOn(){ return !!(S && S.notif && S.notif.push && S.notif.push.endpoint); }
+function b64uToBytes(s){
+  s=String(s).replace(/-/g,"+").replace(/_/g,"/");
+  const pad=s.length%4?4-s.length%4:0;
+  const bin=atob(s+"=".repeat(pad));
+  const out=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i);
+  return out;
+}
+function pushSnap(){
+  try{
+    const st=calc(), gs=st.goalStats;
+    return {
+      need: gs?Math.round(gs.needPerDay):0,
+      remaining: gs?Math.round(gs.remaining):0,
+      daysLeft: gs?gs.daysLeft:0,
+      goal: gs?(gs.g.name||""):"",
+      allow: Math.round(st.allow),
+      spent: Math.round(st.spentToday),
+      left: Math.round(st.leftToday)
+    };
+  }catch(e){ return null; }
+}
+function pushStatusText(){
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)) return "المتصفح ده مش بيدعم إشعارات الخلفية. التطبيق شغال عادي.";
+  if(pushOn()) return "الإشعار شغال — هيوصلك الساعة "+(S.notif.time||"20:00")+" حتى لو التطبيق مقفول.";
+  return "لسه مقفول. لو فعّلته، حسبو يبعتلك إشعار الساعة "+(S.notif.time||"20:00")+".";
+}
+async function pushRegister(){
+  if(!pushSupported()){ flash("الإشعارات محتاجة التطبيق يفتح من لينك https"); return false; }
+  try{
+    let perm=Notification.permission;
+    if(perm!=="granted"){ perm=await Notification.requestPermission(); }
+    if(perm!=="granted"){ flash("المتصفح رفض إذن الإشعارات"); return false; }
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub){ sub=await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64uToBytes(PUSH_KEY)}); }
+    const tz=(function(){ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone||"Africa/Cairo"; }catch(e){ return "Africa/Cairo"; } })();
+    const r=await fetch(PUSH_URL+"/api/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({subscription:sub.toJSON(), time:S.notif.time||"20:00", tz:tz, name:(S.profile&&S.profile.name)||"", snap:pushSnap()})});
+    const j=await r.json();
+    if(!j||!j.ok) throw new Error((j&&j.error)||"subscribe failed");
+    S.notif.push={id:j.id, endpoint:sub.endpoint, at:Date.now(), syncAt:Date.now()};
+    S.notif.enabled=true; save(); render();
+    flash("الإشعارات شغالة");
+    return true;
+  }catch(e){
+    flash("مش قادر أفعّل الإشعارات دلوقتي. التطبيق شغال عادي.");
+    return false;
+  }
+}
+async function pushRemove(){
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    const sub=await reg.pushManager.getSubscription();
+    if(sub){
+      try{ await fetch(PUSH_URL+"/api/unsubscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({endpoint:sub.endpoint})}); }catch(e){}
+      try{ await sub.unsubscribe(); }catch(e){}
+    }
+  }catch(e){}
+  try{ if(S&&S.notif){ S.notif.push=null; S.notif.enabled=false; save(); } }catch(e){}
+  render(); flash("الإشعارات اتقفلت");
+}
+async function pushSync(force){
+  try{
+    if(!pushOn()) return false;
+    const last=(S.notif.push&&S.notif.push.syncAt)||0;
+    if(!force && Date.now()-last < 3*3600e3) return false;
+    const reg=await navigator.serviceWorker.ready;
+    const sub=await reg.pushManager.getSubscription();
+    if(!sub){ S.notif.push=null; save(); return false; }
+    const tz=(function(){ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone||"Africa/Cairo"; }catch(e){ return "Africa/Cairo"; } })();
+    const r=await fetch(PUSH_URL+"/api/sync",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({subscription:sub.toJSON(), time:S.notif.time||"20:00", tz:tz, name:(S.profile&&S.profile.name)||"", snap:pushSnap()})});
+    const j=await r.json();
+    if(j&&j.ok){ S.notif.push.id=j.id; S.notif.push.syncAt=Date.now(); save(); return true; }
+  }catch(e){}
+  return false;
+}
+async function pushTestNow(){
+  if(!pushOn()){ flash("فعّل الإشعارات الأول"); return; }
+  try{
+    const r=await fetch(PUSH_URL+"/api/test",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({endpoint:S.notif.push.endpoint})});
+    const j=await r.json();
+    flash((j&&j.ok)?"اتبعت إشعار تجريبي. لو مش وصلك في دقيقة، شوف إعدادات التنبيهات في المتصفح.":"السيرفر مش قادر يبعت دلوقتي");
+  }catch(e){ flash("مفيش نت أو السيرفر مش متاح. التطبيق شغال عادي."); }
+}
+
 /* ---------- الحالة الظاهرة ---------- */
 const ui = {tab:"home", step:0, amount:"", cat:null, note:"", ob:{step:0}, line:null, kind:null, mood:"smirk", vars:{}, confirmDel:null, sv:{}, pre:false, nltext:"", nlcat:null, talktext:"", talk:null, confirmFilthy:false};
 const $ = id => document.getElementById(id);
@@ -1166,7 +1262,7 @@ function bindInputs(){
     el.addEventListener("input",function(){ ui.burnDraft=ui.burnDraft||{}; ui.burnDraft[bmap[id]]=el.value; });
   });
   const nt=$("n-time");
-  if(nt) nt.addEventListener("change",()=>{ S.notif.time=nt.value||"20:00"; save(); flash("وقت التنبيه: "+S.notif.time); });
+  if(nt) nt.addEventListener("change",()=>{ S.notif.time=nt.value||"20:00"; save(); flash("وقت التنبيه: "+S.notif.time); pushSync(true); });
   const n=$("note"); if(n) n.addEventListener("input",()=>{ ui.note=n.value; });
 }
 
@@ -1451,10 +1547,14 @@ function viewSet(){
       : '<button class="chip" style="margin-top:10px" data-act="lockSet">فعّل القفل</button>')+
   '</div>'+
   '<div class="card"><h2>تنبيه يومي</h2>'+
-    '<div class="small muted">تنبيه واحد في اليوم بجملة فيها المطلوب النهاردة. بيشتغل على لينك https بس، وبيفتح لما تدخل التطبيق بعد الوقت اللي تختاره.</div>'+
-    '<div class="chips" style="margin-top:9px"><button class="chip '+(S.notif.enabled?"on":"")+'" data-act="notifOn" data-val="1">شغال</button><button class="chip '+(!S.notif.enabled?"on":"")+'" data-act="notifOn" data-val="0">مقفول</button></div>'+
+    '<div class="small muted">إشعار بيوصلك على تليفونك في الوقت اللي تختاره، حتى لو التطبيق مقفول. بيتحسب من أرقامك، وبيتبعت من سيرفر الإشعارات.</div>'+
+    '<div class="small" style="margin-top:8px;color:var(--acc)">'+esc(pushStatusText())+'</div>'+
+    '<div class="chips" style="margin-top:9px">'+(pushOn()
+      ? '<button class="chip on" data-act="pushOff">اقفل الإشعارات</button><button class="chip" data-act="pushTest">جرّب الإشعار</button>'
+      : '<button class="chip on" data-act="pushOn">شغّل الإشعارات</button>')+'</div>'+
     '<div class="field" style="margin-top:10px"><input id="n-time" type="time" value="'+(S.notif.time||"20:00")+'"></div>'+
-    '<button class="chip" style="margin-top:9px" data-act="notifTest">جرّب التنبيه</button>'+
+    '<div class="small muted" style="margin-top:8px">لو فعّلت الإشعارات، التطبيق بيسجّل عند السيرفر وقت التنبيه وأرقام اليوم. البيانات اللي بتطلع: الأرقام دي ولينك الاشتراك، وبس.</div>'+
+    '<div class="small muted" style="margin-top:6px">على الآيفون: لازم تضيف التطبيق للشاشة الرئيسية الأول (iOS 16.4+)، وبعدين تفعّل الإشعارات من هنا.</div>'+
   '</div>'+
   '<div class="card"><h2>صوت حسبو</h2>'+
     '<div class="small muted">يقرأ تعليقه بعد كل مصروف. الصوت من تليفونك، مش من نت.</div>'+
@@ -2119,6 +2219,9 @@ document.addEventListener("click", function(e){
     if(val==="1"){ S.notif.enabled=true; save(); askNotify(); render(); }
     else { S.notif.enabled=false; save(); render(); flash("التنبيه اتقفل"); }
   }
+  else if(act==="pushOn"){ pushRegister(); }
+  else if(act==="pushOff"){ pushRemove(); }
+  else if(act==="pushTest"){ pushTestNow(); }
   else if(act==="notifTest"){
     const st=calc(), gs=st.goalStats;
     const body=gs?("مطلوب النهاردة "+money(gs.needPerDay)+" لهدف «"+gs.g.name+"»."):("فاضلك "+money(st.leftToday)+" للنهاردة.");
@@ -2294,6 +2397,7 @@ if(!S){
 render();
 if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
   navigator.serviceWorker.register("sw.js").catch(function(){});
+  setTimeout(function(){ try{ pushSync(false); }catch(e){} }, 2500);
 }
 </script>
 </body>
