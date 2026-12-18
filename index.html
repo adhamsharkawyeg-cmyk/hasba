@@ -2,6 +2,7 @@
 <html lang="ar-EG" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12100e">
 <meta name="mobile-web-app-capable" content="yes">
@@ -249,6 +250,41 @@ body.theme-animal #bgfx .l2{opacity:.055;background-image:url("data:image/svg+xm
 .warnbox .small{margin:6px 0 10px}
 .noteitem{font-size:12.5px;color:var(--tx2);padding:8px 2px;border-bottom:1px dashed var(--line)}
 
+
+/* ===== نظام تصميم ===== */
+:root{
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px;
+  --r1:12px; --r2:16px; --r3:20px;
+  --t1:11px; --t2:12.5px; --t3:14px; --t4:16px; --t5:19px; --t6:24px; --t7:34px;
+  --hit:48px;
+}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-height:var(--hit);padding:0 var(--s3)}
+.act{min-height:52px}
+.cat{min-height:64px}
+button:disabled,.go[disabled]{opacity:.45}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (max-width:340px){
+  .wrap{padding:0 10px 168px}
+  h1{font-size:17px}
+  .hero .big{font-size:30px}
+  .stat .v{font-size:14px}
+  .nav button{font-size:10.5px}
+  .cats{gap:6px}
+  .cat{font-size:9.5px;padding:8px 2px}
+  .big{font-size:30px}
+}
+.lock{position:fixed;inset:0;z-index:90;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;padding:var(--s5)}
+.lock.on{display:flex}
+.lock .ttl{font-size:24px;font-weight:800;margin-bottom:4px}
+.lock .sub{color:var(--tx2);font-size:13px}
+.lock .dots{display:flex;gap:14px;margin:20px 0 18px}
+.lock .dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--acc);opacity:.3}
+.lock .dots i.on{opacity:1;background:var(--acc)}
+.lock .pad{width:100%;max-width:300px}
+.lock .err{color:var(--bad);font-size:13px;height:20px;margin-top:8px}
+.lock .forgot{color:var(--tx2);font-size:12.5px;text-decoration:underline;margin-top:14px}
+.toast.undo{pointer-events:auto}
+
 </style>
 </head>
 <body>
@@ -260,6 +296,14 @@ body.theme-animal #bgfx .l2{opacity:.055;background-image:url("data:image/svg+xm
 <div class="bottom" id="bottom"></div>
 <div class="sheet" id="sheet"><div class="pane" id="pane"></div></div>
 <div class="toast" id="toast"></div>
+<div class="lock" id="lock">
+  <div class="ttl">حسبة</div>
+  <div class="sub" id="locksub">اكتب الرقم السري</div>
+  <div class="dots" id="lockdots"><i></i><i></i><i></i><i></i></div>
+  <div class="err" id="lockerr"></div>
+  <div class="pad" id="lockpad"></div>
+  <button class="forgot" id="lockforgot">نسيت الرقم؟</button>
+</div>
 <input type="file" id="filein" accept="application/json,.json" style="display:none">
 <script>
 /* =====================================================================
@@ -591,6 +635,7 @@ function blank(){
           spendMin:0, spendMax:0, topCats:[], goalMonthly:0, startedAt:Date.now()},
           tone:"sarcastic", theme:"night", expenses:[], learn:{}, pendingAsk:null, askedAt:0,
           wasOver:false, lastLine:null, lastDay:null, notif:{enabled:false,lastSent:0},
+          schema:5, recent:[], pin:null,
           workdays:[], waitlist:[], saved:[], notes:[], promise:null, piggy:{total:0}, voice:true, filthyWarned:false,
           hack:{threshold:150, roundTo:5, piggy:true}, streakBest:0, lastTrial:0};
 }
@@ -602,13 +647,26 @@ function ensure(o){
   if(o.hack.roundTo==null) o.hack.roundTo=5;
   if(o.hack.piggy==null) o.hack.piggy=true;
   o.notes=o.notes||[];
+  o.recent=o.recent||[];
+  o.pin=o.pin||null;
+  o.schema=5;
   if(o.voice==null) o.voice=true;
   o.streakBest=o.streakBest||0; o.lastTrial=o.lastTrial||0;
   return o;
 }
 function load(){
+  let raw0=null;
+  try{ raw0=localStorage.getItem(KEY); }catch(e){ raw0=null; }
+  if(raw0){
+    try{
+      const o=JSON.parse(raw0);
+      if(o && o.profile) return ensure(o);
+    }catch(e){
+      try{ localStorage.setItem(KEY+".corrupt."+Date.now(), raw0); }catch(_){}
+    }
+  }
   try{
-    const raw = localStorage.getItem(KEY);
+    const raw = null;
     if(raw){ const o=JSON.parse(raw); if(o&&o.profile){ o.expenses=o.expenses||[]; o.learn=o.learn||{}; o.notif=o.notif||{enabled:false,lastSent:0}; return ensure(o); } }
     const old = localStorage.getItem(OLDKEY);
     if(old){
@@ -626,7 +684,14 @@ function load(){
   }catch(e){}
   return null;
 }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); return true; }
+  catch(e){
+    const full = e && (e.name==="QuotaExceededError" || e.code===22 || e.code===1014);
+    if(typeof flash==="function") flash(full ? "الذاكرة مليانة. صدّر نسخة وامسح حاجات قديمة." : "مش قادر أحفظ. جرّب تصدّر نسختك.");
+    return false;
+  }
+}
 
 /* ---------- أدوات ---------- */
 function fmt(n){ n=Math.round(Number(n)||0); return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
@@ -760,9 +825,11 @@ function speak(kind, vars){
   const tone=S.tone||"sarcastic";
   const bank=(QUIPS[tone]&&QUIPS[tone][kind])||QUIPS.sarcastic[kind]||[];
   if(!bank.length) return;
-  let line=pick(bank), g=0;
-  while(line===S.lastLine && bank.length>1 && g++<8) line=pick(bank);
+  const recent=(S&&S.recent)||[];
+  const fresh=bank.filter(l=>recent.indexOf(l)<0);
+  let line=pick(fresh.length?fresh:bank);
   S.lastLine=line;
+  S.recent=[line].concat(recent).slice(0,14);
   ui.line=line; ui.kind=kind; ui.mood=moodFor(kind); ui.vars=vars||{};
   if(SPOKEN.indexOf(kind)>=0) speakOut(fill(line, vars||{}));
 }
@@ -827,7 +894,7 @@ async function askNotify(){
 const ui = {tab:"home", step:0, amount:"", cat:null, note:"", ob:{step:0}, line:null, kind:null, mood:"smirk", vars:{}, confirmDel:null, sv:{}, pre:false, nltext:"", nlcat:null, talktext:"", talk:null, confirmFilthy:false};
 const $ = id => document.getElementById(id);
 function flash(msg){
-  const t=$("toast"); t.textContent=msg; t.classList.add("on");
+  const t=$("toast"); t.classList.remove("undo"); t.textContent=msg; t.classList.add("on");
   clearTimeout(flash._t); flash._t=setTimeout(()=>t.classList.remove("on"),2500);
 }
 
@@ -844,6 +911,7 @@ function render(){
   renderTop();
   if(ui.tab==="home") $("view").innerHTML=viewHome();
   else if(ui.tab==="trial") $("view").innerHTML=viewTrial();
+  else if(ui.tab==="privacy") $("view").innerHTML=viewPrivacy();
   else if(ui.tab==="hist") $("view").innerHTML=viewHist();
   else $("view").innerHTML=viewSet();
   renderBottom();
@@ -1091,9 +1159,7 @@ function viewHist(){
       html+='<div class="exp"><div class="em">'+ic(c.i,19)+'</div><div class="t"><b>'+esc(c.name)+'</b>'+
         '<span>'+clock(x.ts)+(x.note?' · '+esc(x.note):'')+'</span></div>'+
         '<div class="amt num">'+fmt(x.amt)+'</div>'+
-        (ui.confirmDel===x.id
-          ? '<button class="del" data-act="confirmdel" data-val="'+x.id+'" style="color:var(--bad);font-weight:700">امسح</button><button class="del" data-act="canceldel">✕</button>'
-          : '<button class="del" data-act="askdel" data-val="'+x.id+'">✕</button>')+
+        '<button class="del" data-act="askdel" data-val="'+x.id+'">✕</button>'+
         '</div>';
     });
     html+='</div>';
@@ -1124,6 +1190,11 @@ function trialText(d0){
 }
 function viewTrial(){
   const d=trialData(), st=d.st, nm=S.profile.name||"صاحبي";
+  if(!S.expenses.length){
+    return '<div class="between" style="padding:4px 2px 10px"><h2 style="margin:0">المحاكمة</h2></div>'+
+      '<div class="card"><div class="empty"><span class="e">'+ic("gavel",34)+'</span>المحكمة لسه مش منعقدة.<br>سجّل مصاريف الأسبوع، وبعدها هتلاقي هنا تهمة وأدلة وحكم.</div>'+
+      '<button class="go" data-act="add">سجّل أول مصروف</button></div>';
+  }
   const pct=(st.spentWeek>0&&d.top)?Math.round(d.top.amt/st.spentWeek*100):0;
   const ev=[
     "صرفت "+money(st.spentWeek)+" في آخر ٧ أيام، يعني "+money(st.spentWeek/7)+" في اليوم.",
@@ -1148,6 +1219,30 @@ function viewTrial(){
     '</div></div>';
 }
 
+/* ---------- سياسة الخصوصية ---------- */
+function viewPrivacy(){
+  return '<div class="between" style="padding:4px 2px 10px"><h2 style="margin:0">سياسة الخصوصية</h2><button class="link" data-act="tab" data-val="set">رجوع</button></div>'+
+  '<div class="card">'+
+    '<h2>باختصار</h2>'+
+    '<div class="small">حسبة مبيبعتش أي حاجة عنك لأي مكان. مفيش سيرفر، مفيش حساب، مفيش تتبع. كل حاجة بتتكتب على جهازك وبس.</div>'+
+    '<div style="height:10px"></div>'+
+    '<div class="small"><b>١. مفيش اتصال بالنت</b><br>التطبيق مبيعملش أي طلب شبكة وقت التشغيل. مفيش خطوط ولا صور من بره، وكل حاجة جوه الملف نفسه.</div>'+
+    '<div style="height:10px"></div>'+
+    '<div class="small"><b>٢. مفيش تتبع ولا تحليلات</b><br>مفيش أي أداة إحصاء أو إعلانات أو بصمة جهاز.</div>'+
+    '<div style="height:10px"></div>'+
+    '<div class="small"><b>٣. بياناتك على جهازك</b><br>المصاريف وأيام الشغل والملاحظات والاسم — كلها في ذاكرة المتصفح على تليفونك. مفيش نسخة عندنا ولا عند حد تاني.</div>'+
+    '<div style="height:10px"></div>'+
+    '<div class="small"><b>٤. المايك اختياري</b><br>زرار الكلام بيستخدم خدمة التعرف على الكلام بتاعة المتصفح، وده بيحتاج نت وبيتحكم فيه المتصفح نفسه. لو مش عايزه، متدوسش عليه — كل حاجة تانية بتشتغل أوفلاين.</div>'+
+    '<div style="height:10px"></div>'+
+    '<div class="small"><b>٥. الصوت</b><br>صوت حسبو بيتولد على جهازك بمحرك النطق المثبت على التليفون.</div>'+
+    '<div style="height:10px"></div>'+
+    '<div class="small"><b>٦. النسخ الاحتياطي بيدك</b><br>لو مسحت بيانات المتصفح أو مسحت التطبيق، البيانات تروح. صدّر نسخة من الإعدادات واحتفظ بيها.</div>'+
+    '<div style="height:10px"></div>'+
+    '<div class="small"><b>٧. القفل</b><br>لو فعّلت قفل الأربع أرقام، الرقم بيتخزن مُهشّم (مش نص) على الجهاز، ومش بيتبعت لأي مكان.</div>'+
+  '</div>'+
+  '<div class="card"><h2>تواصل</h2><div class="small muted">لأي سؤال عن الخصوصية: نفس حساب البريد اللي نزلت بيه التطبيق.</div></div>';
+}
+
 /* ---------- الإعدادات ---------- */
 function viewSet(){
   const p=S.profile, st=calc();
@@ -1163,6 +1258,12 @@ function viewSet(){
     '<div class="tone">'+tb("kind","لطيف")+tb("sarcastic","ساخر")+tb("filthy","قذر")+'</div>'+
     '<div class="ex">'+(tone==="kind"?"بيتكلم بحنية وبيشجع.":(tone==="filthy"?"لسانه أوحش بكتير: شتايم مصرية وتحقير مضحك. مفيش سب ديني ولا جنسي ولا عرقي.":"ساخر ومهزّق، من غير شتايم."))+'</div>'+
     (ui.confirmFilthy?'<div class="warnbox"><b>الوضع ده بيشتم بجد.</b><div class="small">حسبو هيشتمك ويحقّرك بشكل مضحك لما تتجاوز، والشتايم بتزيد مع حجم التجاوز. مفيش سب ديني ولا جنسي ولا عرقي، وتقدر ترجع لأي نبرة تانية في أي وقت.</div><div class="askbtns"><button data-act="toneOk" style="color:var(--bad);font-weight:800">أيوه، فعّله</button><button data-act="toneNo">لأ، بلاش</button></div></div>':'')+
+  '</div>'+
+  '<div class="card"><h2>قفل التطبيق</h2>'+
+    '<div class="small muted">قفل بأربع أرقام يمنع أي حد يفتح التطبيق من تليفونك. الرقم بيتخزن مُهشّم على الجهاز، ولو نسيته تقدر تشيله من غير ما بياناتك تتمسح.</div>'+
+    (S.pin
+      ? '<div class="chips" style="margin-top:10px"><button class="chip" data-act="lockNow">اقفل دلوقتي</button><button class="chip" data-act="lockOff">شيل القفل</button></div>'
+      : '<button class="chip" style="margin-top:10px" data-act="lockSet">فعّل القفل</button>')+
   '</div>'+
   '<div class="card"><h2>صوت حسبو</h2>'+
     '<div class="small muted">يقرأ تعليقه بعد كل مصروف. الصوت من تليفونك، مش من نت.</div>'+
@@ -1206,8 +1307,15 @@ function viewSet(){
     '<div class="small muted">'+(notifReady()?'مفعّلة على لينك https. حسبو يبعتلك تنبيه لما تعدّي الميزانية.':(("Notification" in window)?"التنبيهات محتاجة لينك https. من ملف مش هتشتغل، والشاشة الداخلية بتقوم بالدور.":"المتصفح ده مش بيدعم التنبيهات."))+'</div>'+
     '<button class="chip" style="margin-top:10px" data-act="notif">فعّل التنبيهات</button>'+
   '</div>'+
+  '<div class="card"><h2>حسبة برو</h2>'+
+    '<div class="small muted">المجاني فيه كل الأساسيات. برو هيزود:</div>'+
+    '<div class="small" style="margin-top:8px;line-height:1.9">• ٣ شخصيات تانية لحسبو<br>• ثيمات إضافية<br>• تقرير PDF وشير أحسن<br>• نسخة احتياطية تلقائية</div>'+
+    '<button class="go" data-act="pro" style="margin-top:10px">قريباً — عرّفني لما ييجي</button>'+
+  '</div>'+
   '<div class="card"><h2>عن التطبيق</h2><div class="small muted">حسبة — كل حاجة على تليفونك، من غير نت ولا حساب ولا سيرفر. مسح بيانات المتصفح بيمسح المصاريف، فخد نسخة احتياطية.</div>'+
     '<div class="small" style="margin-top:10px;color:var(--acc)">خليه على الشاشة الرئيسية: من قايمة المتصفح ← «إضافة إلى الشاشة الرئيسية».</div>'+
+    '<div class="small muted" style="margin-top:8px">مفيش نت، مفيش حساب، مفيش تتبع. بياناتك على جهازك وبس.</div>'+
+    '<button class="chip" style="margin-top:10px" data-act="tab" data-val="privacy">سياسة الخصوصية</button>'+
     '<button class="danger" data-act="reset" style="margin-top:12px">امسح كل البيانات وابدأ من جديد</button></div>';
 }
 
@@ -1332,9 +1440,10 @@ function speakCat(cat, vars){
   const tone=S.tone||"sarcastic";
   const bank=(CATLINES[cat]&&CATLINES[cat][tone])||[];
   if(!bank.length) return false;
-  let line=pick(bank), g=0;
-  while(line===S.lastLine && bank.length>1 && g++<6) line=pick(bank);
-  S.lastLine=line; ui.line=line; ui.kind="cat"; ui.mood="smirk"; ui.vars=vars||{};
+  const recent2=(S&&S.recent)||[];
+  const fresh2=bank.filter(l=>recent2.indexOf(l)<0);
+  let line=pick(fresh2.length?fresh2:bank);
+  S.lastLine=line; S.recent=[line].concat(recent2).slice(0,14); ui.line=line; ui.kind="cat"; ui.mood="smirk"; ui.vars=vars||{};
   return true;
 }
 
@@ -1553,7 +1662,7 @@ document.addEventListener("click", function(e){
     return;
   }
 
-  if(act==="tab"){ ui.tab=val; ui.confirmDel=null; render(); }
+  if(act==="tab"){ ui.tab=val; ui.confirmDel=null; render(); try{ window.scrollTo(0,0); }catch(e){} }
   else if(act==="add"){ openSheet(); }
   else if(act==="close"){ closeSheet(); }
   else if(act==="key"){
@@ -1598,9 +1707,8 @@ document.addEventListener("click", function(e){
     save(); render();
     flash("تمام، سجلت إجابتك");
   }
-  else if(act==="askdel"){ ui.confirmDel=val; render(); }
-  else if(act==="canceldel"){ ui.confirmDel=null; render(); }
-  else if(act==="confirmdel"){ S.expenses=S.expenses.filter(x=>x.id!==val); ui.confirmDel=null; save(); ui.line=null; speakOpen(); render(); flash("اتمسح"); }
+  else if(act==="askdel"){ doDelete(val); }
+  else if(act==="undo"){ doUndo(); }
   else if(act==="talk"){ ui.step="talk"; ui.talktext=""; ui.talk=null; renderSheet(); $("sheet").classList.add("on"); }
   else if(act==="mic"){ micStart(val||"nlp"); }
   else if(act==="talkSend"){
@@ -1637,6 +1745,14 @@ document.addEventListener("click", function(e){
     closeSheet(); ui.step=0; ui.talk=null; ui.talktext=""; render();
     flash(pr.refuse?"اتسجلت — قرار رفض":"اتسجلت ملاحظة اليوم");
   }
+  else if(act==="lk"){ lockKey(val); }
+  else if(act==="lockSet"){ openLock("set"); }
+  else if(act==="lockNow"){ openLock("unlock"); }
+  else if(act==="lockOff"){
+    if(!window.confirm("هيتشال القفل وبياناتك هتفضل زي ما هي. متأكد؟")) return;
+    S.pin=null; save(); render(); flash("القفل اتشال");
+  }
+  else if(act==="pro"){ flash("برو لسه مش متاح. هتكون أول واحد يعرف."); }
   else if(act==="voice"){ S.voice = (val==="1"); save(); render(); flash(S.voice?"الصوت شغال":"الصوت اتكتم"); }
   else if(act==="toneOk"){ S.filthyWarned=true; S.tone="filthy"; ui.confirmFilthy=false; save(); ui.line=null; speakOpen(); render(); flash("الوضع القذر اتفعّل"); }
   else if(act==="toneNo"){ ui.confirmFilthy=false; render(); }
@@ -1671,6 +1787,79 @@ document.addEventListener("click", function(e){
     const d=document.querySelector('[data-act="reset"]'); if(d) d.textContent="متأكد؟ اضغط تاني للمسح";
   }
 });
+
+/* ---------- قفل التطبيق ---------- */
+function randHex(n){ let o=""; const a="0123456789abcdef"; for(let i=0;i<n;i++) o+=a[Math.floor(Math.random()*16)]; return o; }
+async function hashPin(pin, salt){
+  const data=salt+"|"+pin;
+  try{
+    if(window.crypto && crypto.subtle && crypto.subtle.digest){
+      const buf=await crypto.subtle.digest("SHA-256", new TextEncoder().encode(data));
+      return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+    }
+  }catch(e){}
+  let h=2166136261;
+  for(let i=0;i<data.length;i++){ h^=data.charCodeAt(i); h=Math.imul(h,16777619); }
+  return "f"+(h>>>0).toString(16);
+}
+function openLock(mode){
+  ui.lockMode=mode; ui.pinBuf=""; ui.pinFirst=null; ui.lockErr="";
+  $("lock").classList.add("on"); paintLock();
+}
+function closeLock(){ const l=$("lock"); if(l) l.classList.remove("on"); }
+function paintLock(){
+  const sub=$("locksub"); if(!sub) return;
+  sub.textContent = ui.lockMode==="set" ? "اختار رقم سري من ٤ أرقام"
+    : (ui.lockMode==="confirm" ? "اكتب الرقم تاني للتأكيد" : "اكتب الرقم السري");
+  $("lockerr").textContent = ui.lockErr||"";
+  $("lockdots").innerHTML=[0,1,2,3].map(i=>'<i class="'+(i<(ui.pinBuf||"").length?"on":"")+'"></i>').join("");
+  $("lockpad").innerHTML=["1","2","3","4","5","6","7","8","9","","0","⌫"].map(k=>k?('<button data-act="lk" data-val="'+k+'">'+k+'</button>'):'<span></span>').join("");
+  $("lockforgot").style.display = ui.lockMode==="unlock" ? "block" : "none";
+}
+async function lockKey(v){
+  if(v==="⌫"){ ui.pinBuf=(ui.pinBuf||"").slice(0,-1); paintLock(); return; }
+  if((ui.pinBuf||"").length>=4) return;
+  ui.pinBuf=(ui.pinBuf||"")+v; paintLock();
+  if(ui.pinBuf.length===4){
+    const pin=ui.pinBuf;
+    if(ui.lockMode==="unlock"){
+      const h=await hashPin(pin, S.pin.salt);
+      if(h===S.pin.hash){ closeLock(); ui.pinBuf=""; render(); flash("أهلاً يا "+(S.profile.name||"صاحبي")); }
+      else { ui.lockErr="الرقم غلط، جرّب تاني"; ui.pinBuf=""; paintLock(); }
+    } else if(ui.lockMode==="set"){
+      ui.pinFirst=pin; ui.pinBuf=""; ui.lockMode="confirm"; ui.lockErr=""; paintLock();
+    } else {
+      if(pin===ui.pinFirst){
+        const salt=randHex(16);
+        S.pin={salt:salt, hash:await hashPin(pin,salt), ts:Date.now()};
+        save(); ui.lockMode="unlock"; ui.pinBuf=""; ui.lockErr=""; closeLock(); render(); flash("القفل اتفعّل");
+      } else { ui.lockErr="الرقمين مش زي بعض، جرّب من الأول"; ui.pinBuf=""; ui.pinFirst=null; ui.lockMode="set"; paintLock(); }
+    }
+  }
+}
+
+/* ---------- حذف مع تراجع ---------- */
+function doDelete(id){
+  const i=S.expenses.findIndex(x=>x.id===id);
+  if(i<0) return;
+  const removed=S.expenses.splice(i,1)[0];
+  ui.undo=removed; ui.confirmDel=null;
+  save(); ui.line=null; speakOpen(); render();
+  showUndo(removed);
+}
+function doUndo(){
+  if(!ui.undo) return;
+  S.expenses.push(ui.undo);
+  ui.undo=null; save(); ui.line=null; speakOpen(); render();
+  flash("رجّعت المصروف");
+}
+function showUndo(x){
+  const t=$("toast");
+  t.innerHTML='<span>اتمسح '+money(x.amt)+'</span><button data-act="undo" style="color:var(--acc);font-weight:800;margin-inline-start:12px;padding:6px 10px;border:1px solid var(--acc);border-radius:10px">تراجع</button>';
+  t.classList.add("on","undo");
+  clearTimeout(showUndo._t);
+  showUndo._t=setTimeout(()=>{ t.classList.remove("on","undo"); t.innerHTML=""; },5000);
+}
 
 /* ---------- نسخة احتياطية ---------- */
 function doExport(){
@@ -1709,6 +1898,7 @@ if(!S){
   ui.ob={step:0,name:"",incomeMin:"",incomeMax:"",cadence:"day",daysWeek:6,daysMonth:26,spendMin:"",spendMax:"",topCats:[],goal:""};
 }else{
   if(S.migrated){ setTimeout(()=>flash("نقلت بيانات النسخة القديمة"),300); S.migrated=false; save(); }
+  if(S.pin){ setTimeout(()=>openLock("unlock"),120); }
   speakOpen();
 }
 render();
