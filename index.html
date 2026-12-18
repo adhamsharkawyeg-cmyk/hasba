@@ -340,6 +340,11 @@ const QUIPS = {
     ans_rare: ["طيب، مش هزعّقك فيها.", "ماشي، هسيبها في حالها."],
     weekly: ["أكتر حاجة بتاخد فلوسك الأسبوع ده: {cat}.", "شوفت التحليل يا {name}؟ {cat} في المقدمة."],
     night: ["الساعة {time} يا {name}. نام، الحساب مش هيهرب.", "متأخر يا {name}. اقفل المحفظة ونام."],
+    mix: ["الأسبوع ده: {mix}. أرقام واضحة يا {name}.","شوفت التركيبة؟ {mix}. مش وحشة، بس فيها كلام كتير.","{mix} — ده اللي بيحصل يا {name}. خلينا نرتبه."],
+    overs2: ["تاني فوق الميزانية النهاردة يا {name}؟ خد نفسك بقى.","مرتين في يوم واحد. أنا مش هزعّق، بس مسجل.","تاني يا {name}؟ خلاص، النهاردة كفاية."],
+    broke: ["إحنا قعدنا نتكلم عن {promise} يا {name}. لسه فاكر؟","الوعد بتاع {promise} — قلت إيه؟ مش مشكلة، بس فكرني.","{promise} كان وعدك. مش هزعّق، بس أنا فاكر."],
+    goalBehind: ["هدفك ورا الجدول يا {name}. محتاج {need} في اليوم عشان تلحق.","الجدول سبقك بشوية. {need} في اليوم وترجع تاني.","محتاج {need} كل يوم، وإنت بتصرف {allow}. الأرقام مش متفقين."],
+    goalFail: ["الميعاد عدّى يا {name}. خلينا نمدده بدل ما نكدب على نفسنا.","خلاص، الوقت خلص والهدف لسه. نمدد الميعاد؟","الهدف ما اتحققش في وقته. مش نهاية الدنيا، بس نعدله."],
     saved: ["وفّرت {amt} يا {name}. ده قرار حلو، وسجلته.", "قرار حكيم. الفلوس دي لسه في جيبك.", "وفّرت {amt}. أنا فخور بيك بجد."],
     promise: ["إنت قلتلي هتبطّل {promise}. فكرني ليه؟", "الوعد بتاعك: {promise}. لسه فاكره يا {name}."],
     wait: ["أجّلتها ٢٤ ساعة. لو لسه عايزها بكرة، اشتريها وأنا هسكت.", "حطيتها في قايمة الانتظار. غالباً هتنسى إنك كنت عايزها."],
@@ -374,6 +379,11 @@ const QUIPS = {
     ans_rare: ["طيب، هسيبها في حالها.", "ماشي، مش هفتح الموضوع تاني."],
     weekly: ["أعلى ٣ فئات بتاخد فلوسك: {cat} في المقدمة.", "التحليل جه: {cat} هي اللي بتشرب الميزانية."],
     night: ["الساعة {time}. الحساب مش هيهرب، نام.", "{time} بالليل وبتصرف يا {name}؟ نام."],
+    mix: ["صارف {mix}؟ {last} مين يا أبو {last}؟","{mix} — يعني تقريباً كل حاجة في الفئات دي. ترتيب إيه ده يا {name}؟","التركيبة دي: {mix}. أنت مش بتصرف، أنت بتوزّع."],
+    overs2: ["تاني يا {name}؟ أنت بتصرف زي واحد بيجرب الميزانية تخلص إمتى.","مرتين فوق الميزانية في يوم واحد. مبروك على الرقم القياسي.","تاني؟ خلاص، أنا هقفل الدفتر وأمشي."],
+    broke: ["{promise}؟ ده اللي قلت هتبطّله يا {name}. أنا مش بنسى.","الوعد: {promise}. الأرقام بتقول العكس.","قلتلي {promise}. شكلك قلت الكلام ونسيته في نفس الدقيقة."],
+    goalBehind: ["هدفك ورا الجدول يا {name}. محتاج {need} في اليوم، وأنت مش قادر على {allow}.","الجدول بقى قدامك. {need} كل يوم عشان تلحق — قوللي هتعملها إزاي؟","ورا بـ {need} في اليوم. الكلام الحلو مش هيدفع."],
+    goalFail: ["الميعاد عدّى والهدف ما اتحققش. زي ما توقعت بالظبط.","خلاص يا {name}، الأجل خلص. نمدد ولا نسيبها كلام؟","فشلت توصل في الوقت. مش مصيبة، بس متزوقهاش."],
     saved: ["وفّرت {amt}؟ أنا مش مصدق. بس تمام.", "قرار سليم. هسجلها في تاريخك."],
     promise: ["قلتلي هتبطّل {promise}. أنا مش بنسى يا {name}.", "الوعد: {promise}. شكلك نسيته."],
     wait: ["٢٤ ساعة. لو رجعت ليها بكرة تبقى مش حاجة، تبقى عادة.", "في قايمة الانتظار. خلينا نشوف بكرة."],
@@ -407,12 +417,22 @@ QUIPS.filthy = {
   ans_rare: ["طيب يا كدّاب، هصدقك المرة دي.", "ماشي، سمعت كلامك."],
   weekly: ["الفئة اللي بتشرب فلوسك: {cat}. الباقي بياخد الفتات.", "{cat} بتاكل أكتر منك يا {name}."],
   night: ["{time} بالليل ولسه صاحي تصرف؟ نام يا خربان.", "{time}. نام بقى يا {name}، الفلوس مش هتطير."],
+  mix: ["{mix}؟ يا {name}، {last} مين يا أبو {last}؟ إنت بتصرف على حاجات مش عارف هي إيه.","شوف التركيبة: {mix}. دي مش مصاريف، دي خريطة فوضى.","{mix} — أنت بتحوّل الفلوس لفئات وخلاص."],
+  overs2: ["تاني يا ناهب؟ مرتين فوق الميزانية في يوم واحد. إنت بتحب تتعب نفسك.","تاني فوق؟ يا {name}، إنت مش بتصرف، إنت بتتحدى نفسك.","مرتين في يوم. مبروك يا بطل الصرف."],
+  broke: ["{promise}؟ ده اللي قلت هتبطّله يا كدّاب. أنا فاكر كل كلمة.","وعدك بـ{promise} راح فين؟ في جيب {last}؟","قلتلي {promise}. طلع كلام فاضي زي المتوقع."],
+  goalBehind: ["هدفك ورا الجدول يا {name}. محتاج {need} في اليوم — ده مش صرف، ده خيال.","الجدول سبقك. {need} كل يوم يا حثالة، وإنت بتصرف {allow}.","ورا الجدول يا {name}. الأرقام مش بترحم ومش بتجاملك."],
+  goalFail: ["الميعاد عدّى والهدف في مكانه. فشل كلاسيكي يا {name}.","خلاص، الوقت خلص. نمدد الميعاد ولا نكمل كدب؟","فشلت في الوقت. مش أول مرة، بس المرة دي مكتوبة."],
   saved: ["وفّرت {amt}؟ يا سلام، أول مرة أشوفك بتفكر.", "أهو ده الكلام يا {name}. خليك كده."],
   promise: ["{promise}؟ ده اللي قلتلي هتبطّله؟ يا كدّاب.", "وعدك بـ{promise} راح فين يا {name}؟"],
   wait: ["٢٤ ساعة. لو رجعت ليها بكرة، أنت مش بتصرف، أنت بتستنى.", "أجّلتها. أنا هفتكرلك لو رجعت."],
   repeat: ["{n} مرات {cat} الأسبوع ده يا {name}. إنت بتحوّل الفلوس لـ{cat} حرفياً.", "تاني {cat}؟ يا ناهب، ده مش مصروف، ده إدمان صرف."],
   morning: ["صباح الخير يا نايم. ميزانية جديدة، ونفس الخرا؟", "يوم جديد يا {name}. نكمل في نفس الطريق ولا إيه؟"]
 };
+
+/* ===== بلوكات الجُمل: MILD = لطيف · SAVAGE = ساخر · FILTHY = قذر ===== */
+const QUIPS_MILD = QUIPS.kind;
+const QUIPS_SAVAGE = QUIPS.sarcastic;
+const QUIPS_FILTHY = QUIPS.filthy;
 
 /* جُمل خاصة بالفئة — بتتقال بدل الجملة العامة لما الفئة تبقى من أهم فروعه */
 const CATLINES = {
@@ -434,7 +454,7 @@ const CATLINES = {
   smoke: {
     kind: ["سجاير بـ {amt}. أنا مش هعاتبك، بس الفلوس دي بتتجمع.", "{amt} على السجاير. خد بالك من نفسك بس."],
     sarcastic: ["سجاير تاني؟ {amt} بيطلعوا دخان. حرفياً.", "{amt} على السجاير. أنت بتشتري دخان وبتدفع تمنه."],
-    filthy: ["سجاير بـ {amt}؟ كمّل كده يا {name} لحد آخر سيجارة في عمرك، وأنا هحسبلك التكلفة.", "{amt} على السجاير. الفلوس بتروح دخان، وأنت بتشتري الدخان. عبقري.", "سجاير تاني؟ يا {name}، أنت بتحرق فلوسك حرفياً، بس بتتبسط."]
+    filthy: ["سجاير بـ {amt}؟ كمّل يا {name}، أنا هحسبلك التكلفة لحد آخر سيجارة، وهبقى فاكر.", "{amt} على السجاير. الفلوس بتروح دخان، وأنت بتشتري الدخان. عبقري.", "سجاير تاني؟ يا {name}، أنت بتحرق فلوسك حرفياً، بس بتتبسط."]
   },
   transport: {
     kind: ["مواصلات {amt}. دي مصلحة مش رفاهية.", "{amt} مواصلات. مفيش كلام على دي."],
@@ -581,6 +601,7 @@ const ICONS = {
   piggy:'<svg viewBox="0 0 24 24" '+P+'><path d="M4.5 12.5a5.5 5.5 0 0 1 5.5-5.5h3a5.5 5.5 0 0 1 5.5 5.5v2.5a2 2 0 0 1-2 2h-1v2h-3v-2h-4v2h-3v-2a2 2 0 0 1-1-2v-2.5Z"/><circle cx="15.4" cy="11.4" r=".9" fill="currentColor" stroke="none"/><path d="M18.5 11.5h1.5"/></svg>',
   gavel:'<svg viewBox="0 0 24 24" '+P+'><path d="M14.2 3.8 20 9.6l-2.6 2.6-5.8-5.8 2.6-2.6Z"/><path d="M11.2 6.8 4 14v4h4l7.2-7.2"/><path d="M3.5 20.5h9"/></svg>',
   clock:'<svg viewBox="0 0 24 24" '+P+'><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3 1.9"/></svg>',
+  target:'<svg viewBox="0 0 24 24" '+P+'><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/></svg>',
   mic:'<svg viewBox="0 0 24 24" '+P+'><rect x="9" y="2.8" width="6" height="10.4" rx="3"/><path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.8V21"/></svg>',
   share:'<svg viewBox="0 0 24 24" '+P+'><path d="M20.5 3.5 3.8 10.2l6.2 2.6 2.6 6.2L20.5 3.5Z"/></svg>',
   chat:'<svg viewBox="0 0 24 24" '+P+'><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5v-7Z"/></svg>'
@@ -635,7 +656,7 @@ function blank(){
           spendMin:0, spendMax:0, topCats:[], goalMonthly:0, startedAt:Date.now()},
           tone:"sarcastic", theme:"night", expenses:[], learn:{}, pendingAsk:null, askedAt:0,
           wasOver:false, lastLine:null, lastDay:null, notif:{enabled:false,lastSent:0},
-          schema:5, recent:[], pin:null,
+          schema:6, recent:[], pin:null, goals:[],
           workdays:[], waitlist:[], saved:[], notes:[], promise:null, piggy:{total:0}, voice:true, filthyWarned:false,
           hack:{threshold:150, roundTo:5, piggy:true}, streakBest:0, lastTrial:0};
 }
@@ -649,7 +670,10 @@ function ensure(o){
   o.notes=o.notes||[];
   o.recent=o.recent||[];
   o.pin=o.pin||null;
-  o.schema=5;
+  o.goals=o.goals||[];
+  o.notif=o.notif||{enabled:false,lastSent:0};
+  if(o.notif.time==null) o.notif.time="20:00";
+  o.schema=6;
   if(o.voice==null) o.voice=true;
   o.streakBest=o.streakBest||0; o.lastTrial=o.lastTrial||0;
   return o;
@@ -793,13 +817,42 @@ function calc(){
   bars.forEach(b=>{ if(b.v>allow) overDays7++; });
   (S.expenses||[]).forEach(x=>{ if(x.ts>=weekStart && x.amt>big7.amt) big7={amt:x.amt,cat:x.cat}; });
   const daysToGoal = goal>0 ? Math.max(0, Math.ceil((goal-savedSoFar)/Math.max(1,avgWorkDay))) : 0;
+
+  // هدف بميعاد + الجدول
+  const g=(S.goals||[]).filter(x=>!x.done).sort((a,b)=>b.createdAt-a.createdAt)[0]||null;
+  let goalStats=null;
+  if(g && g.amount>0 && g.due){
+    const from=Math.max(g.createdAt||monthStart, 0);
+    const spentSince=S.expenses.filter(x=>x.ts>=from).reduce((a,b)=>a+b.amt,0);
+    const daysElapsed=Math.max(1,(now.getTime()-from)/DAY);
+    const earned=dailyIncome*daysElapsed;
+    const gSaved=Math.max(0,earned-spentSince);
+    const remaining=Math.max(0,g.amount-gSaved);
+    const daysLeft=Math.max(0,Math.ceil((g.due-now.getTime())/DAY));
+    const totalDays=Math.max(1,Math.ceil((g.due-from)/DAY));
+    const needPerDay=remaining/Math.max(1,daysLeft);
+    const needPerWeek=needPerDay*7;
+    const pace=gSaved/daysElapsed;
+    const projDays=pace>0.5 ? remaining/pace : Infinity;
+    const projDate=isFinite(projDays) ? now.getTime()+projDays*DAY : null;
+    const requiredPace=g.amount/totalDays;
+    const delta=(pace-requiredPace)*daysElapsed;
+    const feasible=needPerDay<=allow;
+    goalStats={g:g, saved:gSaved, remaining:remaining, daysLeft:daysLeft, totalDays:totalDays,
+      daysElapsed:daysElapsed, needPerDay:needPerDay, needPerWeek:needPerWeek, pace:pace,
+      projDate:projDate, delta:delta, feasible:feasible, spentSince:spentSince};
+  }
+  // أعلى الفئات آخر ٣٠ يوم
+  const month30=now.getTime()-30*DAY, byCat30={};
+  S.expenses.forEach(x=>{ if(x.ts>=month30) byCat30[x.cat]=(byCat30[x.cat]||0)+x.amt; });
+  const topCats30=Object.keys(byCat30).map(k=>({id:k,amt:byCat30[k]})).sort((a,b)=>b.amt-a.amt);
   const dueWait=(S.waitlist||[]).filter(w=>w.due<=Date.now()).length;
 
   return {monthly, incLow, incHigh, dailyIncome, goal, allow, allowLow, allowHigh, spendMin, spendMax,
     spentToday, spentWeek, spentMonth, spentYesterday, savedSoFar, leftToday, carry, pct,
     bars, streak, overDays, byCat7, byCatMonth, topCats7, elapsed, daysWeek, daysMonth,
     workDays, workPay, avgWorkDay, piggy, savedTotal, savedCount:savedMonth.length,
-    overDays7, big7, daysToGoal, dueWait};
+    overDays7, big7, daysToGoal, dueWait, goalStats, topCats30};
 }
 
 function levelOf(st){
@@ -844,6 +897,29 @@ function fill(line, extra){
   return String(line).replace(/\{(\w+)\}/g,(m,k)=> v[k]!=null?v[k]:m);
 }
 
+/* ---------- الأهداف بميعاد ---------- */
+function currentGoal(){ return (S.goals||[]).filter(x=>!x.done).sort((a,b)=>b.createdAt-a.createdAt)[0]||null; }
+function daysFromNow(ts){ return Math.ceil((ts-Date.now())/DAY); }
+function fmtDate(ts){
+  const d=new Date(ts);
+  return d.getDate()+" "+AR_MONTHS[d.getMonth()];
+}
+function goalSuggestion(gs){
+  if(!gs) return null;
+  const st=calc();
+  const top=(st.topCats30&&st.topCats30[0])||null;
+  if(!top) return null;
+  const cat=CAT[top.id]||CAT.other;
+  const monthly=top.amt;
+  const cut=Math.max(10, Math.round(monthly*0.2/5)*5);
+  const paceNow=gs.saved/Math.max(1,gs.daysElapsed);
+  const newPace=paceNow+cut/30;
+  const projNow=gs.remaining/Math.max(0.5,paceNow);
+  const projNew=gs.remaining/Math.max(0.5,newPace);
+  const earlier=Math.max(0,Math.round(projNow-projNew));
+  return {cat:cat, cut:cut, earlier:earlier, monthly:monthly};
+}
+
 /* ---------- التحليل الأسبوعي ---------- */
 function weeklyPlan(st){
   if(!st.topCats7.length || st.spentWeek<=0) return null;
@@ -876,9 +952,14 @@ async function notify(title, body){
   try{
     if(!notifReady()) return false;
     if(Notification.permission!=="granted") return false;
-    const reg=await navigator.serviceWorker.ready;
-    await reg.showNotification(title,{body:body, icon:"icon-192.png", badge:"icon-192.png", tag:"hasba", dir:"rtl", lang:"ar"});
-    return true;
+    try{
+      const reg=await Promise.race([navigator.serviceWorker.ready, new Promise(function(r){ setTimeout(function(){ r(null); },1500); })]);
+      if(reg && reg.showNotification){
+        await reg.showNotification(title,{body:body, icon:"icon-192.png", badge:"icon-192.png", tag:"hasba", dir:"rtl", lang:"ar"});
+        return true;
+      }
+    }catch(e){}
+    try{ new Notification(title,{body:body, icon:"icon-192.png", dir:"rtl", lang:"ar"}); return true; }catch(e){ return false; }
   }catch(e){ return false; }
 }
 async function askNotify(){
@@ -1023,6 +1104,17 @@ function bindInputs(){
       else ui.sv[map[id]] = (map[id]==="name")? raw : v;
     });
   });
+  const gmap={"g-name":"name","g-amount":"amount","g-date":"date"};
+  Object.keys(gmap).forEach(id=>{
+    const el=$(id); if(!el) return;
+    el.addEventListener("input",()=>{
+      ui.goalDraft=ui.goalDraft||{};
+      ui.goalDraft[gmap[id]] = (id==="g-name") ? el.value : el.value;
+      paintGoalDraft();
+    });
+  });
+  const nt=$("n-time");
+  if(nt) nt.addEventListener("change",()=>{ S.notif.time=nt.value||"20:00"; save(); flash("وقت التنبيه: "+S.notif.time); });
   const n=$("note"); if(n) n.addEventListener("input",()=>{ ui.note=n.value; });
 }
 
@@ -1067,15 +1159,38 @@ function viewHome(){
   '<div class="quip '+(lv>0?"hot":"")+'"><div class="face">'+ic(ui.mood||"smirk",30)+'</div><div class="grow">'+
     '<div class="nm">حسبو بيقولك</div><p>'+esc(fill(ui.line||""))+'</p>'+ask+'</div></div>'+
   '<button class="talkbar" data-act="talk">'+ic("chat",18)+'<span class="t">كلم حسبو… «صرفت ٤٠ عشان جعان»</span><span class="ic" style="width:17px;height:17px;color:var(--tx2)">'+ICONS.mic+'</span></button>'+
-  '<div class="card">'+
-    '<div class="between"><h2 style="margin:0">هدف التحويش</h2><span class="small muted">'+st.pct+'%</span></div>'+
-    '<div class="big num" style="font-size:24px;font-weight:800;margin-top:6px">'+money(st.savedSoFar)+' <small class="muted" style="font-size:13px">من '+money(st.goal)+'</small></div>'+
-    '<div class="bar good"><i style="width:'+st.pct+'%"></i></div>'+
-    '<div class="small muted" style="margin-top:7px">'+(st.pct>=100?"الهدف اتحقق الشهر ده.":"فاضل "+money(Math.max(0,st.goal-st.savedSoFar))+" توصل للهدف")+'</div>'+
-    (st.piggy>0?'<div class="between small" style="margin-top:9px;padding-top:9px;border-top:1px dashed var(--line)"><span class="muted">'+ic("piggy",15)+' حصالة التقريب</span><b style="color:var(--acc)">'+money(st.piggy)+'</b></div>':'')+
-  '</div>'+
+  goalCard(st)+
   workCard(st)+
   wkCard(wk, st);
+}
+
+function goalCard(st){
+  const gs=st.goalStats;
+  if(!gs){
+    return '<div class="card">'+
+      '<div class="between"><h2 style="margin:0">هدف التحويش</h2><span class="small muted">'+st.pct+'%</span></div>'+
+      '<div class="big num" style="font-size:24px;font-weight:800;margin-top:6px">'+money(st.savedSoFar)+' <small class="muted" style="font-size:13px">من '+money(st.goal)+'</small></div>'+
+      '<div class="bar good"><i style="width:'+st.pct+'%"></i></div>'+
+      '<div class="small muted" style="margin-top:7px">'+(st.pct>=100?"الهدف اتحقق الشهر ده.":"فاضل "+money(Math.max(0,st.goal-st.savedSoFar))+" توصل للهدف")+'</div>'+
+      (st.piggy>0?'<div class="between small" style="margin-top:9px;padding-top:9px;border-top:1px dashed var(--line)"><span class="muted">'+ic("piggy",15)+' حصالة التقريب</span><b style="color:var(--acc)">'+money(st.piggy)+'</b></div>':'')+
+      '<button class="chip" style="margin-top:10px;width:100%" data-act="goalNew">+ حط هدف بميعاد</button>'+
+    '</div>';
+  }
+  const pctG=Math.min(100,Math.round(gs.saved/Math.max(1,gs.g.amount)*100));
+  const behind=gs.delta<0;
+  const sg=goalSuggestion(gs);
+  return '<div class="card">'+
+    '<div class="between"><h2 style="margin:0">'+ic("target",16)+' '+esc(gs.g.name)+'</h2><span class="small muted">'+pctG+'%</span></div>'+
+    '<div class="big num" style="font-size:24px;font-weight:800;margin-top:6px">'+money(gs.saved)+' <small class="muted" style="font-size:13px">من '+money(gs.g.amount)+'</small></div>'+
+    '<div class="bar good"><i style="width:'+pctG+'%"></i></div>'+
+    '<div class="between small" style="margin-top:8px"><span class="muted">فاضل</span><b>'+money(gs.remaining)+' في '+(gs.daysLeft===1?"يوم واحد":gs.daysLeft+" يوم")+'</b></div>'+
+    '<div class="between small" style="padding:4px 0"><span class="muted">مطلوب النهاردة</span><b style="color:'+(gs.feasible?"var(--acc)":"var(--bad)")+'">'+money(gs.needPerDay)+'</b></div>'+
+    '<div class="between small" style="padding:4px 0"><span class="muted">الجدول</span><b style="color:'+(behind?"var(--bad)":"var(--good)")+'">'+(behind?("ورا بـ "+money(-gs.delta)):("قدام بـ "+money(gs.delta)))+'</b></div>'+
+    (gs.projDate?'<div class="between small" style="padding:4px 0"><span class="muted">بالسرعة دي توصل</span><b>'+fmtDate(gs.projDate)+'</b></div>':'')+
+    (!gs.feasible?'<div class="tip" style="border-color:rgba(255,122,107,.5);color:var(--bad)">مطلوب النهاردة ('+money(gs.needPerDay)+') أكتر من ميزانيتك ('+money(st.allow)+'). يا تمدّد الميعاد يا تقلل المبلغ.</div>':'')+
+    (sg?'<div class="tip">لو قللت <b>'+esc(sg.cat.name)+'</b> ٢٠٪ (حوالي '+money(sg.cut)+' في الشهر) '+(sg.earlier>=1?('توصل قبل الميعاد بـ <b>'+sg.earlier+' يوم</b>.'):'هتقرّبك من الهدف، بس محتاج تخفيض أكبر عشان تغيّر الميعاد.')+'</div>':'')+
+    '<div class="actions" style="margin-top:10px;margin-bottom:0"><button class="act" data-act="goalEdit">تعديل الهدف</button><button class="act" data-act="goalNew">هدف جديد</button></div>'+
+  '</div>';
 }
 
 function waitCard(){
@@ -1181,6 +1296,15 @@ function trialData(){
       : {t:"حكم: المحفظة مع حسبو ٣ أيام", d:"عدّيت "+daysAr(st.overDays7)+" من ٧. المحكمة مش رحيمة."});
   return {st:st, top:top, cname:cname, big:big, bigName:bigName, v:v};
 }
+function trialSnark(d){
+  const tone=S.tone||"sarcastic";
+  const bank=(QUIPS[tone]&&QUIPS[tone].mix)||QUIPS.sarcastic.mix;
+  const top3=(d.st.topCats7||[]).slice(0,3);
+  const mix=top3.map(function(t){ return money(t.amt)+" "+((CAT[t.id]||CAT.other).name); }).join(" و")||"مفيش حاجة";
+  const last=top3.length?((CAT[top3[0].id]||CAT.other).name):"حاجات";
+  const line=pick(bank);
+  return fill(line, {mix:mix, last:last, need:money(d.st.goalStats?d.st.goalStats.needPerDay:0), allow:money(d.st.allow)});
+}
 function trialText(d0){
   const d=d0||trialData(), st=d.st, nm=S.profile.name||"صاحبي";
   const pct=(st.spentWeek>0&&d.top)?Math.round(d.top.amt/st.spentWeek*100):0;
@@ -1209,6 +1333,7 @@ function viewTrial(){
     '<div class="trow"><b>المتهم</b><span>'+esc(nm)+'</span></div>'+
     '<div class="trow"><b>التهمة</b><span>'+esc(d.cname)+' أكلت '+money(d.top?d.top.amt:0)+' في ٧ أيام</span></div>'+
     '<div class="ev"><b>الأدلة</b><ul style="margin:8px 0 0;padding-inline-start:18px">'+ev.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>'+
+    '<div class="small" style="margin:10px 2px 0;color:var(--tx2)">'+esc(trialSnark(d))+'</div>'+
     '<div class="verdict">'+esc(d.v.t)+'</div>'+
     '<div class="small muted" style="text-align:center">'+esc(d.v.d)+'</div>'+
    '</div>'+
@@ -1264,6 +1389,12 @@ function viewSet(){
     (S.pin
       ? '<div class="chips" style="margin-top:10px"><button class="chip" data-act="lockNow">اقفل دلوقتي</button><button class="chip" data-act="lockOff">شيل القفل</button></div>'
       : '<button class="chip" style="margin-top:10px" data-act="lockSet">فعّل القفل</button>')+
+  '</div>'+
+  '<div class="card"><h2>تنبيه يومي</h2>'+
+    '<div class="small muted">تنبيه واحد في اليوم بجملة فيها المطلوب النهاردة. بيشتغل على لينك https بس، وبيفتح لما تدخل التطبيق بعد الوقت اللي تختاره.</div>'+
+    '<div class="chips" style="margin-top:9px"><button class="chip '+(S.notif.enabled?"on":"")+'" data-act="notifOn" data-val="1">شغال</button><button class="chip '+(!S.notif.enabled?"on":"")+'" data-act="notifOn" data-val="0">مقفول</button></div>'+
+    '<div class="field" style="margin-top:10px"><input id="n-time" type="time" value="'+(S.notif.time||"20:00")+'"></div>'+
+    '<button class="chip" style="margin-top:9px" data-act="notifTest">جرّب التنبيه</button>'+
   '</div>'+
   '<div class="card"><h2>صوت حسبو</h2>'+
     '<div class="small muted">يقرأ تعليقه بعد كل مصروف. الصوت من تليفونك، مش من نت.</div>'+
@@ -1370,6 +1501,18 @@ function renderSheet(){
       '<button class="chip" style="margin-top:9px;width:100%" data-act="preSave">خلاص مش هصرف</button>'+
       '<div style="text-align:center;margin-top:9px"><button class="link" data-act="preBack">رجوع</button></div>';
   }
+  else if(ui.step==="goal"){
+    const d=ui.goalDraft||{name:"",amount:"",date:""};
+    p.innerHTML='<div class="hd"><b>'+(ui.goalEditId?"تعديل الهدف":"هدف جديد")+'</b><button data-act="close">✕</button></div>'+
+      '<div class="small muted">اسم الهدف</div>'+
+      '<div class="field"><input id="g-name" type="text" placeholder="مثال: موبايل جديد" maxlength="24" value="'+esc(d.name||"")+'"></div>'+
+      '<div class="small muted" style="margin-top:10px">المبلغ</div>'+
+      '<div class="field"><input id="g-amount" type="tel" inputmode="numeric" placeholder="1000" value="'+esc(d.amount||"")+'"><span class="u">ج.م</span></div>'+
+      '<div class="small muted" style="margin-top:10px">الميعاد</div>'+
+      '<div class="field"><input id="g-date" type="date" value="'+esc(d.date||"")+'"></div>'+
+      '<div id="gout"></div>'+
+      '<button class="go" data-act="goalSave">احفظ الهدف</button>';
+  }
   else if(ui.step==="talk"){
     p.innerHTML='<div class="hd"><b>كلم حسبو</b><button data-act="close">✕</button></div>'+
       '<div class="row" style="gap:8px"><input class="talkin" id="talkin" placeholder="مثال: صرفت ٤٠ عشان جعان" value="'+esc(ui.talktext||"")+'"><button class="mic" data-act="mic" data-val="talkin">'+ic("mic",20)+'</button></div>'+
@@ -1393,7 +1536,7 @@ function renderSheet(){
       '<button class="go" data-act="save" '+(ui.cat?"":"disabled")+'>سجّل المصروف</button>'+
       '<div style="text-align:center;margin-top:9px"><button class="link" data-act="back">رجوع للمبلغ</button></div>';
   }
-  syncSheet(); bindNlp();
+  syncSheet(); bindNlp(); bindInputs();
 }
 function syncSheet(){
   const amt=Number(ui.amount)||0;
@@ -1431,9 +1574,13 @@ function bindNlp(){
 function speakOpen(){
   const st=calc(), lv=levelOf(st), h=new Date().getHours();
   const newDay = S.lastDay !== todayKey();
-  if(lv>0) speak("over"+lv);
-  else if(st.spentToday===0) speak(newDay&&h<12?"morning":"empty");
-  else speak("open");
+  const gs=st.goalStats;
+  const gv=mixVars(st,{});
+  if(lv>0) speak("over"+lv, gv);
+  else if(gs && gs.remaining>0 && gs.daysLeft<=0) speak("goalFail", gv);
+  else if(gs && gs.delta<0 && Math.random()<0.6) speak("goalBehind", gv);
+  else if(st.spentToday===0) speak(newDay&&h<12?"morning":"empty", gv);
+  else speak("open", gv);
   S.lastDay=todayKey();
 }
 function speakCat(cat, vars){
@@ -1528,6 +1675,104 @@ function recordNote(p){
   save();
 }
 
+/* ---------- تركيبة الفئات والوعد ---------- */
+function mixVars(st, base){
+  const top3=(st.topCats7||[]).slice(0,3);
+  const mix=top3.map(function(t){ return money(t.amt)+" "+((CAT[t.id]||CAT.other).name); }).join(" و");
+  const last=top3.length ? ((CAT[top3[0].id]||CAT.other).name) : "حاجات";
+  const gs=st.goalStats;
+  return Object.assign({}, base||{}, {
+    mix: mix, last: last,
+    need: money(gs?gs.needPerDay:0),
+    allow: money(st.allow)
+  });
+}
+function promiseCat(){
+  if(!S.promise || !S.promise.text) return null;
+  const t=norm(S.promise.text);
+  let best=null, bestLen=0;
+  Object.keys(NLN).forEach(function(cat){
+    NLN[cat].forEach(function(w){ if(t.indexOf(w)>=0 && w.length>bestLen){ best=cat; bestLen=w.length; } });
+  });
+  return best;
+}
+
+/* ---------- شيت الهدف ---------- */
+function openGoal(g){
+  ui.step="goal"; ui.goalEditId=g?g.id:null;
+  const d=g?new Date(g.due):new Date(Date.now()+60*DAY);
+  ui.goalDraft={name:g?g.name:"", amount:g?String(g.amount):"", date:new Date(d.getTime()).toISOString().slice(0,10)};
+  renderSheet(); $("sheet").classList.add("on");
+}
+function paintGoalDraft(){
+  const out=$("gout"); if(!out) return;
+  const d=ui.goalDraft||{};
+  const amount=Number(d.amount)||0, dateStr=d.date||"";
+  if(!amount || !dateStr){ out.innerHTML='<div class="small muted" style="margin-top:10px">اكتب المبلغ والميعاد وأنا أقولك ينفع ولا لأ.</div>'; return; }
+  const due=new Date(dateStr+"T23:59:59").getTime();
+  if(!isFinite(due)){ out.innerHTML=""; return; }
+  const daysLeft=Math.max(1,Math.ceil((due-Date.now())/DAY));
+  const st=calc();
+  const need=amount/daysLeft;
+  const feasible=need<=st.allow;
+  let html='<div class="conseq"><div class="r"><span>المبلغ</span><b>'+money(amount)+'</b></div>'+
+    '<div class="r"><span>أيام فاضلة</span><b>'+daysLeft+' يوم</b></div>'+
+    '<div class="r"><span>مطلوب في اليوم</span><b>'+money(need)+'</b></div>'+
+    '<div class="r"><span>مطلوب في الأسبوع</span><b>'+money(need*7)+'</b></div></div>';
+  if(!feasible){
+    const needDays=Math.ceil(amount/Math.max(1,st.allow));
+    const newDue=Date.now()+needDays*DAY;
+    const trim=Math.max(10,Math.floor(st.allow*daysLeft/10)*10);
+    html+='<div class="tip" style="border-color:rgba(255,122,107,.5);color:var(--bad)">محتاج '+money(need)+' في اليوم، وده أكتر من ميزانيتك ('+money(st.allow)+').</div>'+
+      '<div class="actions" style="margin-top:8px"><button class="act" data-act="goalExtend">مدّد لـ '+fmtDate(newDue)+'</button><button class="act" data-act="goalTrim">قلل لـ '+money(trim)+'</button></div>';
+  }
+  out.innerHTML=html;
+}
+function saveGoal(){
+  const d=ui.goalDraft||{};
+  const name=(d.name||"").trim()||"هدفي";
+  const amount=Number(d.amount)||0;
+  const dateStr=d.date||"";
+  if(amount<=0){ flash("اكتب مبلغ الهدف"); return; }
+  if(!dateStr){ flash("اختار ميعاد للهدف"); return; }
+  const due=new Date(dateStr+"T23:59:59").getTime();
+  if(!isFinite(due)){ flash("التاريخ مش صحيح"); return; }
+  if(due<=Date.now()){ flash("الميعاد لازم يكون في المستقبل"); return; }
+  if(ui.goalEditId){
+    const g=(S.goals||[]).find(x=>x.id===ui.goalEditId);
+    if(g){ g.name=name; g.amount=amount; g.due=due; }
+  }else{
+    (S.goals||[]).forEach(g=>{ g.done=true; });
+    S.goals=S.goals||[];
+    S.goals.push({id:"g"+Date.now(), name:name, amount:amount, due:due, createdAt:Date.now(), done:false});
+  }
+  save(); closeSheet(); ui.step=0; ui.goalDraft=null; ui.goalEditId=null; ui.line=null; speakOpen(); render();
+  flash("الهدف اتحفظ");
+  maybeDailyNotif();
+}
+
+/* ---------- تنبيه يومي ---------- */
+function maybeDailyNotif(){
+  try{
+    if(!S || !S.notif || !S.notif.enabled) return;
+    if(!notifReady()) return;
+    if(typeof Notification==="undefined") return;
+    if(Notification.permission!=="granted") return;
+    const now=new Date();
+    const t=String(S.notif.time||"20:00").split(":");
+    const h=parseInt(t[0],10), mi=parseInt(t[1],10)||0;
+    const due=new Date(now.getFullYear(),now.getMonth(),now.getDate(),isNaN(h)?20:h,mi,0,0).getTime();
+    if(now.getTime()<due) return;
+    const key=todayKey();
+    if(S.notif.lastDay===key) return;
+    const st=calc(), gs=st.goalStats;
+    const body = gs ? ("مطلوب النهاردة "+money(gs.needPerDay)+" لهدف «"+gs.g.name+"»، وفاضل "+money(gs.remaining)+" في "+gs.daysLeft+" يوم.")
+                    : ("صرفت النهاردة "+money(st.spentToday)+" من "+money(st.allow)+".");
+    S.notif.lastDay=key; save();
+    notify("حسبة — تنبيه اليوم", body);
+  }catch(e){}
+}
+
 /* ---------- أفعال v3 ---------- */
 function declined(){
   const amt=Number(ui.amount)||0;
@@ -1599,15 +1844,22 @@ function doSave(){
   const vars={amt:money(amt), cat:cname};
   const weekAgo=Date.now()-7*DAY;
   const sameCat=S.expenses.filter(e=>e.cat===x.cat && e.ts>=weekAgo).length;
-  if(after.goal>0 && before.pct<100 && after.pct>=100) speak("goal",vars);
+  const v2=mixVars(after, vars);
+  const pcat=promiseCat();
+  if(after.goal>0 && before.pct<100 && after.pct>=100) speak("goal",v2);
+  else if(pcat && pcat===x.cat && Math.random()<0.65) speak("broke", Object.assign({promise:S.promise.text}, v2));
   else if(lvAfter>0){
-    const vv=Object.assign({over:money(Math.abs(Math.round(after.leftToday)))}, vars);
-    if(S.tone==="filthy" && lvAfter>=3 && Math.random()<0.6) speak("savage", vv);
-    else if(S.promise && S.promise.text && Math.random()<0.45) speak("promise", Object.assign({promise:S.promise.text}, vars));
-    else speak("over"+lvAfter, vars);
+    const key=todayKey();
+    if(!S.dayOver || S.dayOver.d!==key) S.dayOver={d:key,n:0};
+    S.dayOver.n++;
+    const vv=Object.assign({over:money(Math.abs(Math.round(after.leftToday)))}, v2);
+    if(S.dayOver.n>=2 && Math.random()<0.8) speak("overs2", vv);
+    else if(S.tone==="filthy" && lvAfter>=3 && Math.random()<0.6) speak("savage", vv);
+    else speak("over"+lvAfter, vv);
   }
-  else if(lvBefore>0 && lvAfter===0) speak("back", vars);
-  else if(sameCat>=3 && Math.random()<0.55) speak("repeat", {n:sameCat, cat:cname});
+  else if(lvBefore>0 && lvAfter===0) speak("back", v2);
+  else if((after.topCats7||[]).length>=3 && Math.random()<0.35) speak("mix", v2);
+  else if(sameCat>=3 && Math.random()<0.55) speak("repeat", Object.assign({n:sameCat, cat:cname}, v2));
   else if(!speakCat(x.cat, vars)){
     if(amt>=after.allow*0.6) speak("big",vars);
     else if(amt<=after.allow*0.15) speak("small",vars);
@@ -1751,6 +2003,31 @@ document.addEventListener("click", function(e){
   else if(act==="lockOff"){
     if(!window.confirm("هيتشال القفل وبياناتك هتفضل زي ما هي. متأكد؟")) return;
     S.pin=null; save(); render(); flash("القفل اتشال");
+  }
+  else if(act==="goalNew"){ openGoal(null); }
+  else if(act==="goalEdit"){ openGoal(currentGoal()); }
+  else if(act==="goalSave"){ saveGoal(); }
+  else if(act==="goalExtend"){
+    const d=ui.goalDraft||{}; const amount=Number(d.amount)||0; const st=calc();
+    const needDays=Math.ceil(amount/Math.max(1,st.allow));
+    d.date=new Date(Date.now()+needDays*DAY).toISOString().slice(0,10);
+    ui.goalDraft=d; renderSheet();
+  }
+  else if(act==="goalTrim"){
+    const d=ui.goalDraft||{}; const dateStr=d.date||"";
+    const due=new Date(dateStr+"T23:59:59").getTime();
+    const daysLeft=Math.max(1,Math.ceil((due-Date.now())/DAY)); const st=calc();
+    d.amount=String(Math.max(10,Math.floor(st.allow*daysLeft/10)*10));
+    ui.goalDraft=d; renderSheet();
+  }
+  else if(act==="notifOn"){
+    if(val==="1"){ S.notif.enabled=true; save(); askNotify(); render(); }
+    else { S.notif.enabled=false; save(); render(); flash("التنبيه اتقفل"); }
+  }
+  else if(act==="notifTest"){
+    const st=calc(), gs=st.goalStats;
+    const body=gs?("مطلوب النهاردة "+money(gs.needPerDay)+" لهدف «"+gs.g.name+"»."):("فاضلك "+money(st.leftToday)+" للنهاردة.");
+    notify("حسبة — تجربة", body).then(function(ok){ flash(ok?"اتبعت التنبيه":"التنبيهات محتاجة لينك https وإذن"); });
   }
   else if(act==="pro"){ flash("برو لسه مش متاح. هتكون أول واحد يعرف."); }
   else if(act==="voice"){ S.voice = (val==="1"); save(); render(); flash(S.voice?"الصوت شغال":"الصوت اتكتم"); }
@@ -1899,6 +2176,7 @@ if(!S){
 }else{
   if(S.migrated){ setTimeout(()=>flash("نقلت بيانات النسخة القديمة"),300); S.migrated=false; save(); }
   if(S.pin){ setTimeout(()=>openLock("unlock"),120); }
+  setTimeout(maybeDailyNotif, 1500);
   speakOpen();
 }
 render();
