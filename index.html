@@ -1035,20 +1035,6 @@ function b64uToBytes(s){
   for(let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i);
   return out;
 }
-function pushSnap(){
-  try{
-    const st=calc(), gs=st.goalStats;
-    return {
-      need: gs?Math.round(gs.needPerDay):0,
-      remaining: gs?Math.round(gs.remaining):0,
-      daysLeft: gs?gs.daysLeft:0,
-      goal: gs?(gs.g.name||""):"",
-      allow: Math.round(st.allow),
-      spent: Math.round(st.spentToday),
-      left: Math.round(st.leftToday)
-    };
-  }catch(e){ return null; }
-}
 function pushStatusText(){
   if(!("serviceWorker" in navigator)||!("PushManager" in window)) return "المتصفح ده مش بيدعم إشعارات الخلفية. التطبيق شغال عادي.";
   if(pushOn()) return "الإشعار شغال — هيوصلك الساعة "+(S.notif.time||"20:00")+" حتى لو التطبيق مقفول.";
@@ -1065,7 +1051,7 @@ async function pushRegister(){
     if(!sub){ sub=await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64uToBytes(PUSH_KEY)}); }
     const tz=(function(){ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone||"Africa/Cairo"; }catch(e){ return "Africa/Cairo"; } })();
     const r=await fetch(PUSH_URL+"/api/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({subscription:sub.toJSON(), time:S.notif.time||"20:00", tz:tz, name:(S.profile&&S.profile.name)||"", snap:pushSnap()})});
+      body:JSON.stringify({subscription:sub.toJSON(), time:S.notif.time||"20:00", tz:tz})});
     const j=await r.json();
     if(!j||!j.ok) throw new Error((j&&j.error)||"subscribe failed");
     S.notif.push={id:j.id, endpoint:sub.endpoint, at:Date.now(), syncAt:Date.now()};
@@ -1099,7 +1085,7 @@ async function pushSync(force){
     if(!sub){ S.notif.push=null; save(); return false; }
     const tz=(function(){ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone||"Africa/Cairo"; }catch(e){ return "Africa/Cairo"; } })();
     const r=await fetch(PUSH_URL+"/api/sync",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({subscription:sub.toJSON(), time:S.notif.time||"20:00", tz:tz, name:(S.profile&&S.profile.name)||"", snap:pushSnap()})});
+      body:JSON.stringify({subscription:sub.toJSON(), time:S.notif.time||"20:00", tz:tz})});
     const j=await r.json();
     if(j&&j.ok){ S.notif.push.id=j.id; S.notif.push.syncAt=Date.now(); save(); return true; }
   }catch(e){}
@@ -1497,9 +1483,9 @@ function viewPrivacy(){
   return '<div class="between" style="padding:4px 2px 10px"><h2 style="margin:0">سياسة الخصوصية</h2><button class="link" data-act="tab" data-val="set">رجوع</button></div>'+
   '<div class="card">'+
     '<h2>باختصار</h2>'+
-    '<div class="small">حسبة مبيبعتش أي حاجة عنك لأي مكان. مفيش سيرفر، مفيش حساب، مفيش تتبع. كل حاجة بتتكتب على جهازك وبس.</div>'+
+    '<div class="small">حسبة أوفلاين، وبياناتك على جهازك. <b>الحاجة الوحيدة اللي بتوصل سيرفر هي الإشعارات، وهي اختيارية:</b> لينك الاشتراك ووقت التنبيه والمنطقة الزمنية. من غير أي أرقام، ومن غير اسم الهدف، ومن غير أي حاجة عن مصاريفك.</div>'+
     '<div style="height:10px"></div>'+
-    '<div class="small"><b>١. مفيش اتصال بالنت</b><br>التطبيق مبيعملش أي طلب شبكة وقت التشغيل. مفيش خطوط ولا صور من بره، وكل حاجة جوه الملف نفسه.</div>'+
+    '<div class="small"><b>١. التطبيق أوفلاين</b><br>مفيش أي طلب شبكة وقت التشغيل: مفيش خطوط ولا صور من بره، وكل حاجة جوه الملف نفسه. الاستثناء الوحيد هو الإشعارات، ولو قافلة الإشعارات فالطلب الوحيد اللي بيحصل هو المايك لو انت دوست عليه.</div>'+
     '<div style="height:10px"></div>'+
     '<div class="small"><b>٢. مفيش تتبع ولا تحليلات</b><br>مفيش أي أداة إحصاء أو إعلانات أو بصمة جهاز.</div>'+
     '<div style="height:10px"></div>'+
@@ -1512,6 +1498,8 @@ function viewPrivacy(){
     '<div class="small"><b>٦. النسخ الاحتياطي بيدك</b><br>لو مسحت بيانات المتصفح أو مسحت التطبيق، البيانات تروح. صدّر نسخة من الإعدادات واحتفظ بيها.</div>'+
     '<div style="height:10px"></div>'+
     '<div class="small"><b>٧. القفل</b><br>لو فعّلت قفل الأربع أرقام، الرقم بيتخزن مُهشّم (مش نص) على الجهاز، ومش بيتبعت لأي مكان.</div>'+
+    '<div style="height:10px"></div>'+
+    '<div class="small"><b>٨. الإشعارات (اختياري)</b><br>لو فعّلت الإشعارات، بيتبعت لسيرفر الإشعارات <b>تلات حاجات بس</b>: لينك الاشتراك اللي المتصفح بيعمله، وقت التنبيه اللي اختارته، والمنطقة الزمنية. مفيش اسمك، مفيش اسم الهدف، مفيش أي مبلغ أو رقم من أرقامك. نص الإشعار عام من حسبو، والأرقام بتتحسب على جهازك لما تفتح التطبيق. لو قفلت الإشعارات، بيتبعت طلب واحد بيلغي الاشتراك وبعدها مفيش أي شبكة.</div>'+
   '</div>'+
   '<div class="card"><h2>تواصل</h2><div class="small muted">لأي سؤال عن الخصوصية: نفس حساب البريد اللي نزلت بيه التطبيق.</div></div>';
 }
@@ -1547,13 +1535,20 @@ function viewSet(){
       : '<button class="chip" style="margin-top:10px" data-act="lockSet">فعّل القفل</button>')+
   '</div>'+
   '<div class="card"><h2>تنبيه يومي</h2>'+
-    '<div class="small muted">إشعار بيوصلك على تليفونك في الوقت اللي تختاره، حتى لو التطبيق مقفول. بيتحسب من أرقامك، وبيتبعت من سيرفر الإشعارات.</div>'+
+    '<div class="small muted">إشعار بيوصلك في الوقت اللي تختاره، حتى لو التطبيق مقفول. النص عام من حسبو، والأرقام بتتحسب على جهازك لما تفتح التطبيق.</div>'+
     '<div class="small" style="margin-top:8px;color:var(--acc)">'+esc(pushStatusText())+'</div>'+
     '<div class="chips" style="margin-top:9px">'+(pushOn()
       ? '<button class="chip on" data-act="pushOff">اقفل الإشعارات</button><button class="chip" data-act="pushTest">جرّب الإشعار</button>'
       : '<button class="chip on" data-act="pushOn">شغّل الإشعارات</button>')+'</div>'+
     '<div class="field" style="margin-top:10px"><input id="n-time" type="time" value="'+(S.notif.time||"20:00")+'"></div>'+
-    '<div class="small muted" style="margin-top:8px">لو فعّلت الإشعارات، التطبيق بيسجّل عند السيرفر وقت التنبيه وأرقام اليوم. البيانات اللي بتطلع: الأرقام دي ولينك الاشتراك، وبس.</div>'+
+    '<div class="small" style="margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:10px">'+
+      '<b>اللي بيتبعت للسيرفر لو فعّلت الإشعارات:</b><br>'+
+      '١. لينك الاشتراك اللي المتصفح بيعمله<br>'+
+      '٢. وقت التنبيه اللي اختارته<br>'+
+      '٣. المنطقة الزمنية<br>'+
+      '<span style="color:var(--acc)">مفيش أرقام، مفيش اسم، مفيش اسم هدف. ولو قفلت الإشعارات: صفر شبكة.</span>'+
+    '</div>'+
+    '<button class="chip" style="margin-top:8px" data-act="tab" data-val="privacy">سياسة الخصوصية</button>'+
     '<div class="small muted" style="margin-top:6px">على الآيفون: لازم تضيف التطبيق للشاشة الرئيسية الأول (iOS 16.4+)، وبعدين تفعّل الإشعارات من هنا.</div>'+
   '</div>'+
   '<div class="card"><h2>صوت حسبو</h2>'+
