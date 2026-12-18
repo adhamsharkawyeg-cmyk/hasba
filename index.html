@@ -608,6 +608,26 @@ const ICONS = {
 };
 function ic(name, size){ return '<span class="ic" style="width:'+(size||20)+'px;height:'+(size||20)+'px">'+(ICONS[name]||ICONS.other)+'</span>'; }
 
+/* =====================================================================
+   DIALECT_BURNS — قاموس الشتيمة المزدوجة (بيتقال في وضع «قذر» بس)
+   كل عنصر: phrase (العبارة) · dialect (اللهجة) · burn (معناها) · line (الجملة في التعليق)
+   المحتوى: مفيش جنسي، مفيش ديني، مفيش عرقي. القاموس بيبدأ صغير وبيتوسّع
+   بمحتوى المستخدم من زرار «ضيف سبة» في الإعدادات، وبيتخزن على جهازه بس.
+   ===================================================================== */
+const DIALECT_BURNS = [
+  {phrase:"يا خربان", dialect:"مصري", burn:"اللي بيسرّف فلوسه ومش ماسك نفسه", line:"يا خربان، {over} زيادة. أنا هفتكرلك الرقم ده."},
+  {phrase:"يا ناهب", dialect:"مصري", burn:"اللي بياخد من ميزانيته كأنه حرامي", line:"يا ناهب، {mix}؟ مين اللي بيدفع ده كله؟"},
+  {phrase:"يا مفيش مخ", dialect:"مصري", burn:"اللي بيصرف قبل ما يفكر", line:"يا مفيش مخ، {over} في يوم واحد. إنت بتجرب إيه؟"},
+  {phrase:"يا بطران", dialect:"خليجي", burn:"اللي بيتباهى بالصرف", line:"يا بطران، {mix} — الفلوس مش بتتبرع."},
+  {phrase:"يا سمج", dialect:"خليجي", burn:"اللي دمه تقيل في الصرف", line:"يا سمج، {over} زيادة وانت مكمل. وقّف بقى."},
+  {phrase:"يا خوان", dialect:"خليجي", burn:"اللي بيخون أمانة فلوسه", line:"يا خوان، {mix}. أنت بتصرف فلوس مش بتاعتك."},
+  {phrase:"يا معتوه", dialect:"شامي", burn:"اللي عقله مش معاه في الحساب", line:"يا معتوه، {over} زيادة. مين بيراجع وراك؟"},
+  {phrase:"يا خيبة", dialect:"شامي", burn:"خيبة أمل في الصرف", line:"يا خيبة، {mix}. هيك ما بنوصل لهدف."},
+  {phrase:"يا خبل", dialect:"سعودي", burn:"اللي بيتصرف بلا عقل", line:"يا خبل، {over} فوق الميزانية. عقلها شوي."},
+  {phrase:"يا مهايطي", dialect:"سعودي", burn:"اللي بيستعرض بالصرف", line:"يا مهايطي، {mix}. الفلوس ما تنفع للاستعراض."}
+];
+const DIALECTS = ["مصري","خليجي","شامي","سعودي"];
+
 /* ---------- فهم الكلام العادي ---------- */
 const ARD={"٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9"};
 const FAR={"۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9"};
@@ -656,7 +676,7 @@ function blank(){
           spendMin:0, spendMax:0, topCats:[], goalMonthly:0, startedAt:Date.now()},
           tone:"sarcastic", theme:"night", expenses:[], learn:{}, pendingAsk:null, askedAt:0,
           wasOver:false, lastLine:null, lastDay:null, notif:{enabled:false,lastSent:0},
-          schema:6, recent:[], pin:null, goals:[],
+          schema:7, recent:[], pin:null, goals:[], dialect:"مصري", customBurns:[],
           workdays:[], waitlist:[], saved:[], notes:[], promise:null, piggy:{total:0}, voice:true, filthyWarned:false,
           hack:{threshold:150, roundTo:5, piggy:true}, streakBest:0, lastTrial:0};
 }
@@ -671,9 +691,11 @@ function ensure(o){
   o.recent=o.recent||[];
   o.pin=o.pin||null;
   o.goals=o.goals||[];
+  o.customBurns=o.customBurns||[];
+  if(!o.dialect) o.dialect="مصري";
   o.notif=o.notif||{enabled:false,lastSent:0};
   if(o.notif.time==null) o.notif.time="20:00";
-  o.schema=6;
+  o.schema=7;
   if(o.voice==null) o.voice=true;
   o.streakBest=o.streakBest||0; o.lastTrial=o.lastTrial||0;
   return o;
@@ -881,6 +903,12 @@ function speak(kind, vars){
   const recent=(S&&S.recent)||[];
   const fresh=bank.filter(l=>recent.indexOf(l)<0);
   let line=pick(fresh.length?fresh:bank);
+  // الشتيمة المزدوجة باللهجة — في وضع قذر بس
+  if((S.tone||"")==="filthy" && ["over1","over2","over3","savage","mix","overs2"].indexOf(kind)>=0 && Math.random()<0.45){
+    const db=DIALECT_BURNS.filter(function(x){return x.dialect===(S.dialect||"مصري");})
+      .concat((S.customBurns||[]).filter(function(x){return x.dialect===(S.dialect||"مصري");}));
+    if(db.length){ const f2=db.filter(function(x){return recent.indexOf(x.line)<0;}); line=pick((f2.length?f2:db)).line; }
+  }
   S.lastLine=line;
   S.recent=[line].concat(recent).slice(0,14);
   ui.line=line; ui.kind=kind; ui.mood=moodFor(kind); ui.vars=vars||{};
@@ -1112,6 +1140,11 @@ function bindInputs(){
       ui.goalDraft[gmap[id]] = (id==="g-name") ? el.value : el.value;
       paintGoalDraft();
     });
+  });
+  const bmap={"b-phrase":"phrase","b-burn":"burn","b-line":"line"};
+  Object.keys(bmap).forEach(function(id){
+    const el=$(id); if(!el) return;
+    el.addEventListener("input",function(){ ui.burnDraft=ui.burnDraft||{}; ui.burnDraft[bmap[id]]=el.value; });
   });
   const nt=$("n-time");
   if(nt) nt.addEventListener("change",()=>{ S.notif.time=nt.value||"20:00"; save(); flash("وقت التنبيه: "+S.notif.time); });
@@ -1384,6 +1417,14 @@ function viewSet(){
     '<div class="ex">'+(tone==="kind"?"بيتكلم بحنية وبيشجع.":(tone==="filthy"?"لسانه أوحش بكتير: شتايم مصرية وتحقير مضحك. مفيش سب ديني ولا جنسي ولا عرقي.":"ساخر ومهزّق، من غير شتايم."))+'</div>'+
     (ui.confirmFilthy?'<div class="warnbox"><b>الوضع ده بيشتم بجد.</b><div class="small">حسبو هيشتمك ويحقّرك بشكل مضحك لما تتجاوز، والشتايم بتزيد مع حجم التجاوز. مفيش سب ديني ولا جنسي ولا عرقي، وتقدر ترجع لأي نبرة تانية في أي وقت.</div><div class="askbtns"><button data-act="toneOk" style="color:var(--bad);font-weight:800">أيوه، فعّله</button><button data-act="toneNo">لأ، بلاش</button></div></div>':'')+
   '</div>'+
+  '<div class="card"><h2>لهجة الشتيمة</h2>'+
+    '<div class="small muted">الشتيمة المزدوجة بتتقال في وضع «قذر» بس. اختار لهجتك.</div>'+
+    '<div class="chips" style="margin-top:9px">'+DIALECTS.map(function(d){return '<button class="chip '+(S.dialect===d?"on":"")+'" data-act="dial" data-val="'+d+'">'+d+'</button>';}).join("")+'</div>'+
+    '<div class="small muted" style="margin-top:12px">عبارات لهجتك:</div>'+
+    '<div class="chips" style="margin-top:6px">'+burnList().map(function(b){return '<span class="chip" style="pointer-events:none">'+esc(b.phrase)+'</span>';}).join("")+'</div>'+
+    ((S.customBurns||[]).length?'<div class="small muted" style="margin-top:10px">اللي انت ضفته:</div><div class="chips" style="margin-top:6px">'+S.customBurns.map(function(b,i){return '<button class="chip" data-act="burnDel" data-val="'+i+'">'+esc(b.phrase)+' ✕</button>';}).join("")+'</div>':'')+
+    (tone==="filthy"?'<button class="chip" style="margin-top:10px" data-act="burnAdd">+ ضيف سبة</button>':'<div class="small muted" style="margin-top:10px">زرار «ضيف سبة» بيظهر لما تفعّل وضع «قذر».</div>')+
+  '</div>'+
   '<div class="card"><h2>قفل التطبيق</h2>'+
     '<div class="small muted">قفل بأربع أرقام يمنع أي حد يفتح التطبيق من تليفونك. الرقم بيتخزن مُهشّم على الجهاز، ولو نسيته تقدر تشيله من غير ما بياناتك تتمسح.</div>'+
     (S.pin
@@ -1500,6 +1541,20 @@ function renderSheet(){
       (amt>=S.hack.threshold?'<button class="chip" style="margin-top:9px;width:100%" data-act="preWait">أجّلها ٢٤ ساعة</button>':'')+
       '<button class="chip" style="margin-top:9px;width:100%" data-act="preSave">خلاص مش هصرف</button>'+
       '<div style="text-align:center;margin-top:9px"><button class="link" data-act="preBack">رجوع</button></div>';
+  }
+  else if(ui.step==="burn"){
+    const d=ui.burnDraft||{};
+    p.innerHTML='<div class="hd"><b>ضيف سبة</b><button data-act="close">✕</button></div>'+
+      '<div class="small muted">العبارة</div>'+
+      '<div class="field"><input id="b-phrase" type="text" placeholder="يا ..." maxlength="24" value="'+esc(d.phrase||"")+'"></div>'+
+      '<div class="small muted" style="margin-top:10px">معناها (السّبة بتقول إيه)</div>'+
+      '<div class="field"><input id="b-burn" type="text" placeholder="اللي بيصرف بلا حساب" maxlength="60" value="'+esc(d.burn||"")+'"></div>'+
+      '<div class="small muted" style="margin-top:10px">الجملة اللي حسبو يقولها</div>'+
+      '<div class="field"><input id="b-line" type="text" placeholder="يا {name}، {over} زيادة." maxlength="80" value="'+esc(d.line||"")+'"></div>'+
+      '<div class="small muted" style="margin-top:10px">اللهجة</div>'+
+      '<div class="chips" style="margin-top:6px">'+DIALECTS.map(function(x){return '<button class="chip '+(d.dialect===x?"on":"")+'" data-act="bdi" data-val="'+x+'">'+x+'</button>';}).join("")+'</div>'+
+      '<div class="small muted" style="margin-top:10px">مفيش سب ديني ولا جنسي ولا عرقي. بيتخزن على جهازك بس.</div>'+
+      '<button class="go" data-act="burnSave">احفظ السبة</button>';
   }
   else if(ui.step==="goal"){
     const d=ui.goalDraft||{name:"",amount:"",date:""};
@@ -1695,6 +1750,26 @@ function promiseCat(){
     NLN[cat].forEach(function(w){ if(t.indexOf(w)>=0 && w.length>bestLen){ best=cat; bestLen=w.length; } });
   });
   return best;
+}
+
+/* ---------- لهجة الشتيمة ---------- */
+function burnList(){
+  const d=S.dialect||"مصري";
+  return DIALECT_BURNS.filter(function(x){return x.dialect===d;})
+    .concat((S.customBurns||[]).filter(function(x){return x.dialect===d;}));
+}
+function openBurn(){
+  ui.step="burn"; ui.burnDraft={phrase:"",burn:"",line:"",dialect:S.dialect||"مصري"};
+  renderSheet(); $("sheet").classList.add("on");
+}
+function saveBurn(){
+  const d=ui.burnDraft||{};
+  const phrase=(d.phrase||"").trim();
+  if(!phrase){ flash("اكتب العبارة"); return; }
+  const line=(d.line||"").trim() || (phrase+"، {over} زيادة يا {name}.");
+  S.customBurns=S.customBurns||[];
+  S.customBurns.push({phrase:phrase, burn:(d.burn||"").trim(), line:line, dialect:d.dialect||"مصري", custom:true});
+  save(); closeSheet(); ui.step=0; ui.burnDraft=null; render(); flash("السبة اتضافت لقاموسك");
 }
 
 /* ---------- شيت الهدف ---------- */
@@ -2030,6 +2105,11 @@ document.addEventListener("click", function(e){
     notify("حسبة — تجربة", body).then(function(ok){ flash(ok?"اتبعت التنبيه":"التنبيهات محتاجة لينك https وإذن"); });
   }
   else if(act==="pro"){ flash("برو لسه مش متاح. هتكون أول واحد يعرف."); }
+  else if(act==="dial"){ S.dialect=val; save(); render(); flash("اللهجة: "+val); }
+  else if(act==="burnAdd"){ if((S.tone||"")!=="filthy"){ flash("الزرار ده في وضع قذر بس"); return; } openBurn(); }
+  else if(act==="bdi"){ ui.burnDraft=ui.burnDraft||{}; ui.burnDraft.dialect=val; renderSheet(); }
+  else if(act==="burnSave"){ saveBurn(); }
+  else if(act==="burnDel"){ S.customBurns=S.customBurns||[]; S.customBurns.splice(+val,1); save(); render(); flash("اتشالت"); }
   else if(act==="voice"){ S.voice = (val==="1"); save(); render(); flash(S.voice?"الصوت شغال":"الصوت اتكتم"); }
   else if(act==="toneOk"){ S.filthyWarned=true; S.tone="filthy"; ui.confirmFilthy=false; save(); ui.line=null; speakOpen(); render(); flash("الوضع القذر اتفعّل"); }
   else if(act==="toneNo"){ ui.confirmFilthy=false; render(); }
