@@ -710,6 +710,8 @@ function ensure(o){
   o.pin=o.pin||null;
   o.goals=o.goals||[];
   o.customBurns=o.customBurns||[];
+  if(o.openPinged==null) o.openPinged=false;
+  if(o.pingTries==null) o.pingTries=0;
   if(!o.dialect) o.dialect="مصري";
   if(!o.tone) o.tone="filthy";
   o.notif=o.notif||{enabled:false,lastSent:0};
@@ -1020,6 +1022,7 @@ async function askNotify(){
 
 /* ---------- إشعارات Web Push ---------- */
 const PUSH_URL = "https://hasba-push.adham-hasba.workers.dev";
+const APP_VER = "1.0.0";
 const PUSH_KEY = "BPhOSyl0uAJX--NZQwjOjIvh889AbsqBD-Cq0_hP2JUsd0LZdZSdmZcZRynSZfrLU9txTNCfxgqUw9MUS_qlNyw";
 function pushSupported(){
   try{
@@ -1035,6 +1038,30 @@ function b64uToBytes(s){
   for(let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i);
   return out;
 }
+/* ---------- عدّاد الأجهزة: ping واحد في العمر لكل جهاز ---------- */
+function uuid4(){
+  try{ if(crypto && crypto.randomUUID) return crypto.randomUUID(); }catch(e){}
+  const b=new Uint8Array(16);
+  try{ crypto.getRandomValues(b); }catch(e){ for(let i=0;i<16;i++) b[i]=Math.floor(Math.random()*256); }
+  b[6]=(b[6]&0x0f)|0x40; b[8]=(b[8]&0x3f)|0x80;
+  const h=[]; for(let i=0;i<16;i++) h.push((b[i]+0x100).toString(16).slice(1));
+  return h.slice(0,4).join("")+"-"+h.slice(4,6).join("")+"-"+h.slice(6,8).join("")+"-"+h.slice(8,10).join("")+"-"+h.slice(10,16).join("");
+}
+function devicePing(){
+  try{
+    if(!S) return;
+    if(S.openPinged) return;
+    if((S.pingTries||0)>=3) return;
+    if(!S.devId){ S.devId=uuid4(); save(); }
+    const mode=((window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone) ? "app" : "browser";
+    const payload=JSON.stringify({id:S.devId, mode:mode, v:APP_VER});
+    S.pingTries=(S.pingTries||0)+1; save();
+    fetch(PUSH_URL+"/api/open",{method:"POST",headers:{"Content-Type":"application/json"},body:payload,keepalive:true})
+      .then(function(r){ if(r && r.ok){ S.openPinged=true; save(); } })
+      .catch(function(){});
+  }catch(e){}
+}
+
 function pushStatusText(){
   if(!("serviceWorker" in navigator)||!("PushManager" in window)) return "المتصفح ده مش بيدعم إشعارات الخلفية. التطبيق شغال عادي.";
   if(pushOn()) return "الإشعار شغال — هيوصلك الساعة "+(S.notif.time||"20:00")+" حتى لو التطبيق مقفول.";
@@ -1485,7 +1512,7 @@ function viewPrivacy(){
     '<h2>باختصار</h2>'+
     '<div class="small">حسبة أوفلاين، وبياناتك على جهازك. <b>الحاجة الوحيدة اللي بتوصل سيرفر هي الإشعارات، وهي اختيارية:</b> لينك الاشتراك ووقت التنبيه والمنطقة الزمنية. من غير أي أرقام، ومن غير اسم الهدف، ومن غير أي حاجة عن مصاريفك.</div>'+
     '<div style="height:10px"></div>'+
-    '<div class="small"><b>١. التطبيق أوفلاين</b><br>مفيش أي طلب شبكة وقت التشغيل: مفيش خطوط ولا صور من بره، وكل حاجة جوه الملف نفسه. الاستثناء الوحيد هو الإشعارات، ولو قافلة الإشعارات فالطلب الوحيد اللي بيحصل هو المايك لو انت دوست عليه.</div>'+
+    '<div class="small"><b>١. التطبيق أوفلاين</b><br>مفيش أي طلب شبكة وقت التشغيل: مفيش خطوط ولا صور من بره، وكل حاجة جوه الملف نفسه. الاستثناءات: الإشعارات لو فعّلتها، وطلب واحد مرة واحدة في عمر التطبيق على الجهاز عشان نعرف عدد الأجهزة، والمايك لو انت دوست عليه.</div>'+
     '<div style="height:10px"></div>'+
     '<div class="small"><b>٢. مفيش تتبع ولا تحليلات</b><br>مفيش أي أداة إحصاء أو إعلانات أو بصمة جهاز.</div>'+
     '<div style="height:10px"></div>'+
@@ -1499,7 +1526,9 @@ function viewPrivacy(){
     '<div style="height:10px"></div>'+
     '<div class="small"><b>٧. القفل</b><br>لو فعّلت قفل الأربع أرقام، الرقم بيتخزن مُهشّم (مش نص) على الجهاز، ومش بيتبعت لأي مكان.</div>'+
     '<div style="height:10px"></div>'+
-    '<div class="small"><b>٨. الإشعارات (اختياري)</b><br>لو فعّلت الإشعارات، بيتبعت لسيرفر الإشعارات <b>تلات حاجات بس</b>: لينك الاشتراك اللي المتصفح بيعمله، وقت التنبيه اللي اختارته، والمنطقة الزمنية. مفيش اسمك، مفيش اسم الهدف، مفيش أي مبلغ أو رقم من أرقامك. نص الإشعار عام من حسبو، والأرقام بتتحسب على جهازك لما تفتح التطبيق. لو قفلت الإشعارات، بيتبعت طلب واحد بيلغي الاشتراك وبعدها مفيش أي شبكة.</div>'+
+    '<div class="small"><b>٨. عدّاد الأجهزة</b><br>عشان نعرف كام جهاز فتح التطبيق، بنبعت <b>مرة واحدة بس</b> معرّف عشوائي متخزن على جهازك (زي <span dir="ltr">a3f1…</span>)، ونوع الفتح (تطبيق مثبّت ولا متصفح)، وإصدار التطبيق. من غير اسم، ومن غير أرقام، ومن غير أي بيانات عن مصاريفك. المعرّف ده مش مربوط بحساب ولا بحاجة تعرّفك، ولو مسحت بيانات التطبيق بيتغير. مفيش أي تتبع يومي ولا أي طلب تاني.</div>'+
+    '<div style="height:10px"></div>'+
+    '<div class="small"><b>٩. الإشعارات (اختياري)</b><br>لو فعّلت الإشعارات، بيتبعت لسيرفر الإشعارات <b>تلات حاجات بس</b>: لينك الاشتراك اللي المتصفح بيعمله، وقت التنبيه اللي اختارته، والمنطقة الزمنية. مفيش اسمك، مفيش اسم الهدف، مفيش أي مبلغ أو رقم من أرقامك. نص الإشعار عام من حسبو، والأرقام بتتحسب على جهازك لما تفتح التطبيق. لو قفلت الإشعارات، بيتبعت طلب واحد بيلغي الاشتراك وبعدها مفيش أي شبكة.</div>'+
   '</div>'+
   '<div class="card"><h2>تواصل</h2><div class="small muted">لأي سؤال عن الخصوصية: نفس حساب البريد اللي نزلت بيه التطبيق.</div></div>';
 }
@@ -1546,7 +1575,7 @@ function viewSet(){
       '١. لينك الاشتراك اللي المتصفح بيعمله<br>'+
       '٢. وقت التنبيه اللي اختارته<br>'+
       '٣. المنطقة الزمنية<br>'+
-      '<span style="color:var(--acc)">مفيش أرقام، مفيش اسم، مفيش اسم هدف. ولو قفلت الإشعارات: صفر شبكة.</span>'+
+      '<span style="color:var(--acc)">مفيش أرقام، مفيش اسم، مفيش اسم هدف. ولو قفلت الإشعارات: مفيش شبكة خالص غير طلب واحد مرة واحدة في عمر التطبيق (معرّف عشوائي للجهاز، من غير أي بيانات).</span>'+
     '</div>'+
     '<button class="chip" style="margin-top:8px" data-act="tab" data-val="privacy">سياسة الخصوصية</button>'+
     '<div class="small muted" style="margin-top:6px">على الآيفون: لازم تضيف التطبيق للشاشة الرئيسية الأول (iOS 16.4+)، وبعدين تفعّل الإشعارات من هنا.</div>'+
@@ -2100,6 +2129,7 @@ document.addEventListener("click", function(e){
       save(); ui.tab="home"; ui.line=null; speakOpen(); render();
       flash("أهلاً يا "+(S.profile.name||"صاحبي")+"، أنا حسبو");
       setTimeout(showToneWarn, 500);
+      setTimeout(devicePing, 1200);
     }
     return;
   }
@@ -2386,6 +2416,7 @@ if(!S){
   if(S.migrated){ setTimeout(()=>flash("نقلت بيانات النسخة القديمة"),300); S.migrated=false; save(); }
   if(S.pin){ setTimeout(()=>openLock("unlock"),120); }
   setTimeout(maybeDailyNotif, 1500);
+  setTimeout(devicePing, 1800);
   if(!S.filthyWarned) setTimeout(showToneWarn, 400);
   speakOpen();
 }
